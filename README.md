@@ -22,7 +22,8 @@ Last updated: 2026-11-30.
 | Ethernet PC ↔ S32K344 | **Working** (`reference/s32k344_eth`): UDP port 5000 both ways, board 192.168.100.2, laptop 192.168.100.1 (profile `s32-board`). See `reference/README.md` "Ethernet link" |
 | Collision avoidance | Not in this workspace yet. The old FCL code lives in `~/RoboCorea` (§10) |
 
-`~/s32` is **not a git repository**: nothing is committed or versioned.
+`~/s32` is a git repository, pushed to **https://github.com/arepo90/s32** (public, branch `main`).
+colcon output (`build/`, `install/`, `log/`), firmware `build/` folders and Python caches are git-ignored.
 
 ---
 
