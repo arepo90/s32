@@ -1,0 +1,25 @@
+solver cands/fwd_dynamics/solver.py
+2880 cases in 374s
+-> trap/res_fwd_dynamics.json
+-- spec label  (TRAP = prog<0.15 & FEASIBLE_1ST|RECONFIG_NEAR)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        2543  0.866  0.139      4     4     0       0   192      20    0    0
+RECONFIG_NEAR         13  0.930  0.092      0     0     0       0     0       0    0    0
+RECONFIG_FAR          88  0.635  0.165      7     0     0       0     0       0    0    0
+BLOCKED_LIMIT        190  0.330  0.259     38     0     0       0     0       0    0    0
+BLOCKED_WORKSPACE     46  0.270  0.269     12     0     0       0     0       0    0    0
+ALL                 2880  0.815  0.150     61     4     0       0   192      20    0    0
+-- strict label (FEASIBLE_1ST also needs the 0.3 s target nearby)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        1521  0.952  0.065      0     0     0       0    20      20    0    0
+RECONFIG_NEAR         13  0.930  0.092      0     0     0       0     0       0    0    0
+RECONFIG_FAR         290  0.755  0.181      8     1     0       0    25       0    0    0
+BLOCKED_LIMIT        813  0.632  0.260     41     3     0       0   113       0    0    0
+BLOCKED_WORKSPACE    243  0.633  0.279     12     0     0       0    34       0    0    0
+ALL                 2880  0.815  0.150     61     4     0       0   192      20    0    0
+by category (trap/trap_path/trap_strict/slow/n): driven=0/0/0/40/720  limit=2/0/0/55/864  sing_folded=1/0/0/11/144  sing_shoulder=0/0/0/14/144  sing_stretch=0/0/0/5/144  sing_wrist=1/0/0/10/144  uniform=0/0/0/57/720
+  TRAP  id=1596 cfg= 88 sing_wrist     +tool_x  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.88 dq=None pf=0.2 prog=0.101 early=0.329 near=-
+  TRAP  id=1909 cfg=106 sing_folded    -x       FEASIBLE_1ST /BLOCKED_LIMIT p1=0.71 dq=None pf=0.2 prog=0.140 early=0.331 near=-
+  TRAP  id=1239 cfg= 68 limit          -tool_y  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.88 dq=None pf=0.3 prog=0.141 early=0.380 near=J5lo
+  TRAP  id=1525 cfg= 84 limit          -tool_x  FEASIBLE_1ST /RECONFIG_FAR  p1=0.95 dq=2.6199 pf=1.0 prog=0.149 early=0.453 near=J4lo
+  (* = trap_strict, + = trap_path only)

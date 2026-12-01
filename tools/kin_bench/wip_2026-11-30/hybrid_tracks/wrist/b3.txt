@@ -1,0 +1,2 @@
+== {"sw_prop":false}
+slow_fine              prog 0.788 off 0.262 stuck 0.047 viol 0

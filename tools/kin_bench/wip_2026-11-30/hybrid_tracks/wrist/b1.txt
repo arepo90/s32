@@ -1,0 +1,2 @@
+== {"sw_pow":0,"sw_couple":false}
+slow_fine              prog 0.835 off 0.285 stuck 0.000 viol 0

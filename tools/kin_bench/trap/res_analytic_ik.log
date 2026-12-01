@@ -1,0 +1,46 @@
+solver cands/analytic_ik/solver.py
+2880 cases in 331s
+-> trap/res_analytic_ik.json
+-- spec label  (TRAP = prog<0.15 & FEASIBLE_1ST|RECONFIG_NEAR)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        2543  0.709  0.049    239   239     5       9   494      99    0    0
+RECONFIG_NEAR         13  0.851  0.010      1     1     0       1     0       0    0    0
+RECONFIG_FAR          88  0.439  0.027     31     0     0       0     0       0    0    0
+BLOCKED_LIMIT        190  0.088  0.045    144     0     0       0     0       0    0    0
+BLOCKED_WORKSPACE     46  0.054  0.054     39     0     0       0     0       0    0    0
+ALL                 2880  0.650  0.048    454   240     5      10   494      99    0    0
+-- strict label (FEASIBLE_1ST also needs the 0.3 s target nearby)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        1521  0.890  0.018     15    15     0       9    99      99    0    0
+RECONFIG_NEAR         13  0.851  0.010      1     1     0       1     0       0    0    0
+RECONFIG_FAR         290  0.465  0.033     65    34     4       0    84       0    0    0
+BLOCKED_LIMIT        813  0.344  0.086    291   147     1       0   244       0    0    0
+BLOCKED_WORKSPACE    243  0.379  0.127     82    43     0       0    67       0    0    0
+ALL                 2880  0.650  0.048    454   240     5      10   494      99    0    0
+by category (trap/trap_path/trap_strict/slow/n): driven=39/0/0/105/720  limit=95/0/1/151/864  sing_folded=13/1/0/37/144  sing_shoulder=19/1/0/34/144  sing_stretch=11/0/1/21/144  sing_wrist=21/2/7/23/144  uniform=42/1/1/123/720
+  TRAP* id=1815 cfg=100 sing_wrist     -tool_y  FEASIBLE_1ST /FEASIBLE_1ST  p1=0.79 dq=0.5173 pf=0.0 prog=0.007 early=0.000 near=-
+  TRAP* id=1807 cfg=100 sing_wrist     -roll    FEASIBLE_1ST /FEASIBLE_1ST  p1=0.81 dq=0.518 pf=0.1 prog=0.013 early=0.010 near=-
+  TRAP* id=1952 cfg=108 sing_wrist     +pitch   FEASIBLE_1ST /FEASIBLE_1ST  p1=0.78 dq=0.3766 pf=0.1 prog=0.016 early=0.047 near=-
+  TRAP* id=1958 cfg=108 sing_wrist     +tool_y  FEASIBLE_1ST /FEASIBLE_1ST  p1=0.74 dq=0.4182 pf=0.1 prog=0.019 early=0.050 near=-
+  TRAP* id=1670 cfg= 92 sing_wrist     +tool_y  FEASIBLE_1ST /FEASIBLE_1ST  p1=0.79 dq=0.5804 pf=0.1 prog=0.021 early=0.072 near=-
+  TRAP* id=1905 cfg=105 sing_stretch   -tool_y  RECONFIG_NEAR/RECONFIG_NEAR p1=0.69 dq=0.5464 pf=0.0 prog=0.027 early=0.090 near=-
+  TRAP* id= 320 cfg= 17 uniform        +tool_y  FEASIBLE_1ST /FEASIBLE_1ST  p1=0.85 dq=0.4575 pf=0.1 prog=0.028 early=0.078 near=-
+  TRAP* id=1660 cfg= 92 sing_wrist     +z       FEASIBLE_1ST /FEASIBLE_1ST  p1=0.96 dq=0.3429 pf=0.1 prog=0.033 early=0.066 near=-
+  TRAP* id=1944 cfg=108 sing_wrist     +x       FEASIBLE_1ST /FEASIBLE_1ST  p1=0.93 dq=0.3248 pf=0.1 prog=0.071 early=0.055 near=-
+  TRAP* id=1176 cfg= 65 limit          +roll    FEASIBLE_1ST /FEASIBLE_1ST  p1=0.80 dq=0.5426 pf=0.0 prog=0.128 early=0.116 near=J1hi,J2hi
+  TRAP+ id=1813 cfg=100 sing_wrist     -tool_x  FEASIBLE_1ST /RECONFIG_FAR  p1=0.78 dq=1.2314 pf=0.6 prog=0.036 early=0.016 near=-
+  TRAP+ id=2010 cfg=111 sing_shoulder  +tool_x  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.98 dq=None pf=0.9 prog=0.061 early=0.037 near=-
+  TRAP+ id=2134 cfg=118 sing_folded    +yaw     FEASIBLE_1ST /RECONFIG_FAR  p1=0.89 dq=2.1433 pf=1.0 prog=0.106 early=0.080 near=J3lo
+  TRAP+ id=1956 cfg=108 sing_wrist     +tool_x  FEASIBLE_1ST /RECONFIG_FAR  p1=0.91 dq=0.8448 pf=0.6 prog=0.114 early=0.140 near=-
+  TRAP+ id= 540 cfg= 30 uniform        +x       FEASIBLE_1ST /RECONFIG_FAR  p1=0.85 dq=1.7262 pf=1.0 prog=0.116 early=0.057 near=-
+  TRAP  id=1593 cfg= 88 sing_wrist     -pitch   FEASIBLE_1ST /RECONFIG_FAR  p1=0.78 dq=2.3393 pf=0.1 prog=-0.000 early=-0.000 near=-
+  TRAP  id= 937 cfg= 52 limit          -x       FEASIBLE_1ST /BLOCKED_LIMIT p1=0.77 dq=None pf=0.0 prog=0.000 early=0.000 near=J6lo
+  TRAP  id= 979 cfg= 54 limit          -roll    FEASIBLE_1ST /BLOCKED_LIMIT p1=0.76 dq=None pf=0.0 prog=0.000 early=0.000 near=J2hi,J6hi
+  TRAP  id=1022 cfg= 56 limit          +tool_y  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.79 dq=None pf=0.0 prog=0.000 early=0.000 near=J3hi,J4hi
+  TRAP  id=1034 cfg= 57 limit          +pitch   FEASIBLE_1ST /BLOCKED_LIMIT p1=0.72 dq=None pf=0.0 prog=0.000 early=0.000 near=J2lo
+  TRAP  id=1377 cfg= 76 limit          -pitch   FEASIBLE_1ST /BLOCKED_LIMIT p1=0.71 dq=None pf=0.0 prog=0.000 early=0.000 near=J1lo,J3lo,J6hi
+  TRAP  id=1386 cfg= 77 limit          +x       FEASIBLE_1ST /BLOCKED_LIMIT p1=0.72 dq=None pf=0.0 prog=0.000 early=0.000 near=J1lo,J6lo
+  TRAP  id=1452 cfg= 80 limit          +tool_x  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.72 dq=None pf=0.0 prog=0.000 early=0.000 near=J2lo,J5hi
+  TRAP  id=1556 cfg= 86 limit          +pitch   FEASIBLE_1ST /BLOCKED_LIMIT p1=0.77 dq=None pf=0.0 prog=0.000 early=0.000 near=J5lo
+  TRAP  id=1562 cfg= 86 limit          +tool_y  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.74 dq=None pf=0.0 prog=0.000 early=0.000 near=J5lo
+  (* = trap_strict, + = trap_path only)

@@ -1,0 +1,10 @@
+# colcon workspace output
+/build/
+/install/
+/log/
+
+# firmware CMake build dirs (reference/*/build) and Python caches
+build/
+__pycache__/
+*.pyc
+*.egg-info/

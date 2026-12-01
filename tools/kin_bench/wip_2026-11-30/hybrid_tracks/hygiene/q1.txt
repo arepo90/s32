@@ -1,0 +1,44 @@
+boot_random.progress                     0.4939 FAIL  REGRESS base=0.5364
+boot_yaw.progress                        0.0928 FAIL  REGRESS base=0.6083
+boot_yaw.translation_m                    0.014 PASS  base=0.07746
+chatter.progress                         0.7655 PASS  REGRESS base=0.7928
+fine.progress_mean                       0.7253       base=0.7254
+fine.progress_min                        0.2409 FAIL  
+fine.whip_max                          143.8392 FAIL  
+holdout.big_yaw                           0.736       base=0.888
+holdout.chatter_wrist                     0.765       base=0.793
+holdout.off                              0.1129       base=0.1388
+holdout.progress                         0.7481 FAIL  REGRESS base=0.7837
+holdout.random_holdout                    0.872       base=0.887
+holdout.random_holdout_boot               0.494       base=0.536
+holdout.reverse_at_boundary               0.594       base=0.606
+holdout.slow_fine                         0.934       
+holdout.stretch_wrist_combo               0.841       base=0.842
+holdout.stuck                            0.0964       REGRESS base=0.01884
+holdout.violations                            0 PASS  
+j6_hold.creep_m                          0.0008 PASS  base=0.1226
+nan_twist.ok                                  1 PASS  
+oor_q0.ok                                     1 PASS  base=0
+push_inward.each                   [1.0, 0.939, 0.934, 0.928]       
+push_inward.min                          0.9282 PASS  base=0.9216
+push_inward.violations                        0       
+shoulder_wrist.progress                  0.1825 FAIL  REGRESS base=0.2378
+shoulder_wrist.whip                     71.7638       REGRESS base=39.84
+visible.boot_zero                         0.985       
+visible.elbow_stretch                     0.781       base=0.788
+visible.joint_limit_roll                  0.777       base=0.851
+visible.nominal_rotate                      1.0       
+visible.nominal_translate                   1.0       
+visible.off                              0.0609       base=0.07739
+visible.progress                         0.8705 FAIL  REGRESS base=0.8955
+visible.random_joystick                   0.736       base=0.819
+visible.random_joystick_fast              0.761       base=0.859
+visible.shoulder_pass                     0.884       
+visible.stuck                            0.0615       REGRESS base=0.008238
+visible.violations                            0 PASS  
+visible.wrist_cross                         1.0       
+visible.wrist_lost_dir                    0.839       base=0.843
+visible.wrist_lost_dir_exact              0.814       base=0.822
+zero_stop.residual_rad                      0.0 PASS  
+zero_stop.stop_qdd                         20.0 PASS  
+GATES: FAIL: boot_random.progress, boot_yaw.progress, fine.progress_min, fine.whip_max, holdout.progress, shoulder_wrist.progress, visible.progress

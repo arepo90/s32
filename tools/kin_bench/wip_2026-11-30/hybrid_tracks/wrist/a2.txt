@@ -1,0 +1,4 @@
+== {"sw_couple":false}
+chatter_wrist          prog 0.792 off 0.122 stuck 0.040 viol 0
+wrist_lost_dir         prog 0.839 off 0.136 stuck 0.013 viol 0
+wrist_lost_dir_exact   prog 0.822 off 0.054 stuck 0.094 viol 0

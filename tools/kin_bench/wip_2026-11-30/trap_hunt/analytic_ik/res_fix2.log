@@ -1,0 +1,21 @@
+solver trap/analytic_ik/solver_fix2.py
+2880 cases in 424s
+-> trap/analytic_ik/res_fix2.json
+-- spec label  (TRAP = prog<0.15 & FEASIBLE_1ST|RECONFIG_NEAR)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        2543  0.734  0.053    202   202     1       1   441      82    0    0
+RECONFIG_NEAR         13  0.851  0.010      1     1     0       1     0       0    0    0
+RECONFIG_FAR          88  0.456  0.032     28     0     0       0     0       0    0    0
+BLOCKED_LIMIT        190  0.090  0.045    144     0     0       0     0       0    0    0
+BLOCKED_WORKSPACE     46  0.054  0.054     39     0     0       0     0       0    0    0
+ALL                 2880  0.673  0.052    414   203     1       2   441      82    0    0
+-- strict label (FEASIBLE_1ST also needs the 0.3 s target nearby)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        1521  0.906  0.019      1     1     0       1    82      82    0    0
+RECONFIG_NEAR         13  0.851  0.010      1     1     0       1     0       0    0    0
+RECONFIG_FAR         290  0.556  0.057     48    20     1       0    59       0    0    0
+BLOCKED_LIMIT        813  0.361  0.089    282   138     0       0   233       0    0    0
+BLOCKED_WORKSPACE    243  0.380  0.127     82    43     0       0    67       0    0    0
+ALL                 2880  0.673  0.052    414   203     1       2   441      82    0    0
+by category (trap/trap_path/trap_strict/slow/n): driven=36/0/0/97/720  limit=89/0/1/139/864  sing_folded=12/0/0/35/144  sing_shoulder=16/0/0/25/144  sing_stretch=11/0/1/20/144  sing_wrist=5/1/0/13/144  uniform=34/0/0/112/720
+  (* = trap_strict, + = trap_path only)

@@ -1,0 +1,4 @@
+/usr/lib/python3/dist-packages/scipy/__init__.py:146: UserWarning: A NumPy version >=1.17.3 and <1.25.0 is required for this version of SciPy (detected version 1.26.4
+  warnings.warn(f"A NumPy version >={np_minversion} and <{np_maxversion}"
+s99 0.769/0.218 dev 0.754/0.200/0.036 {"bu_relax": 3.0, "bu_s_on": 0.7} | 0.71 0.61 0.70 0.80 0.87 0.70 0.82 0.82
+s99 0.758/0.225 dev 0.771/0.189/0.037 {"bu_relax": 3.0, "bu_s_on": 0.5, "bu_w": 0.3} | 0.71 0.61 0.75 0.83 0.87 0.70 0.88 0.82

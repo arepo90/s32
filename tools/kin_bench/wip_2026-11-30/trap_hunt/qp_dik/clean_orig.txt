@@ -1,0 +1,16 @@
+236 blocked cases, 66 stuck (prog<0.15)
+[all] late speed mean 0.366 p90 0.648 | late off mean 0.217 p90 0.283 max 0.400 | backwards>0.05: 4 | flips>2: 14 | qdd>30: 0
+[stuck] late speed mean 0.195 p90 0.265 | late off mean 0.166 p90 0.216 max 0.395 | backwards>0.05: 4 | flips>2: 5 | qdd>30: 0
+blocking limit (oracle past_limits): {'WS': 46, 'J6hi': 35, 'J4lo': 33, 'J6lo': 29, 'J5hi': 29, 'J2hi': 26, 'J4hi': 26, 'J5lo': 25, 'J1hi': 18, 'J3lo': 17, 'J1lo': 12, 'J3hi': 12, 'J2lo': 12}
+joints at limit at end: {'-': 38, 'J5lo': 31, 'J6hi': 29, 'J2hi': 29, 'J5hi': 26, 'J6lo': 25, 'J4lo': 22, 'ELB': 19, 'J1lo': 17, 'J4hi': 17, 'J3lo': 16, 'J1hi': 15, 'J3hi': 12, 'J2lo': 12}
+label x cmd-type: {('LIMIT', 'lin'): 86, ('LIMIT', 'tool'): 60, ('LIMIT', 'ang'): 44, ('WORKSPACE', 'lin'): 30, ('WORKSPACE', 'tool'): 8, ('WORKSPACE', 'ang'): 8}
+  worst id=272 +y       WORKSPACE prog=+0.059 speed=0.385 off=0.371 back=0.004 flips=9 qdd=20.0 past=[] end=['J1lo']
+  worst id=458 +pitch   LIMIT     prog=-0.229 speed=0.408 off=0.278 back=0.246 flips=3 qdd=5.0 past=['J4lo'] end=[]
+  worst id=889 -roll    LIMIT     prog=-0.078 speed=0.501 off=0.388 back=0.125 flips=2 qdd=10.7 past=['J4lo'] end=['J2hi']
+  worst id=462 +tool_x  LIMIT     prog=+0.081 speed=0.648 off=0.395 back=0.062 flips=3 qdd=7.4 past=['J4lo'] end=[]
+  worst id=894 +tool_x  LIMIT     prog=-0.039 speed=0.520 off=0.390 back=0.099 flips=2 qdd=9.0 past=['J4lo'] end=['J2hi']
+  worst id=1692 +x       LIMIT     prog=+0.601 speed=0.870 off=0.400 back=0.000 flips=3 qdd=20.0 past=['J4hi'] end=[]
+  worst id=1710 +x       LIMIT     prog=+0.361 speed=0.464 off=0.260 back=0.000 flips=4 qdd=16.8 past=['J5hi'] end=[]
+  worst id=1911 -y       LIMIT     prog=+0.294 speed=0.360 off=0.203 back=0.000 flips=5 qdd=9.1 past=['J2hi', 'J5lo'] end=['J2hi', 'J5lo']
+  worst id=2786 +tool_y  LIMIT     prog=+0.257 speed=0.437 off=0.386 back=0.000 flips=1 qdd=20.0 past=['J4hi'] end=[]
+  worst id=1568 +y       LIMIT     prog=+0.304 speed=0.323 off=0.232 back=0.000 flips=4 qdd=20.0 past=['J2hi', 'J4lo', 'J6hi'] end=[]

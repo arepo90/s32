@@ -1,0 +1,25 @@
+solver hybrid/elbow/solver.py
+576 cases in 217s
+-> hybrid/elbow/trap_sing.json
+-- spec label  (TRAP = prog<0.15 & FEASIBLE_1ST|RECONFIG_NEAR)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST         484  0.848  0.141      4     4     0       0    53       7    0    0
+RECONFIG_NEAR          7  0.868  0.122      0     0     0       0     0       0    0    0
+RECONFIG_FAR          27  0.680  0.205      1     0     0       0     0       0    0    0
+BLOCKED_LIMIT         37  0.432  0.312      4     0     0       0     0       0    0    0
+BLOCKED_WORKSPACE     21  0.240  0.240      6     0     0       0     0       0    0    0
+ALL                  576  0.792  0.159     15     4     0       0    53       7    0    0
+-- strict label (FEASIBLE_1ST also needs the 0.3 s target nearby)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST         251  0.946  0.059      0     0     0       0     7       7    0    0
+RECONFIG_NEAR          7  0.868  0.122      0     0     0       0     0       0    0    0
+RECONFIG_FAR          86  0.766  0.179      2     1     0       0    10       0    0    0
+BLOCKED_LIMIT        147  0.646  0.251      6     2     0       0    24       0    0    0
+BLOCKED_WORKSPACE     85  0.609  0.277      7     1     0       0    12       0    0    0
+ALL                  576  0.792  0.159     15     4     0       0    53       7    0    0
+by category (trap/trap_path/trap_strict/slow/n): sing_folded=1/0/0/16/144  sing_shoulder=1/0/0/16/144  sing_stretch=0/0/0/11/144  sing_wrist=2/0/0/10/144
+  TRAP  id=1909 cfg=106 sing_folded    -x       FEASIBLE_1ST /BLOCKED_LIMIT p1=0.71 dq=None pf=0.2 prog=0.129 early=0.331 near=-
+  TRAP  id=1858 cfg=103 sing_shoulder  +z       FEASIBLE_1ST /BLOCKED_WORKSPACE p1=0.73 dq=None pf=0.2 prog=0.139 early=0.342 near=-
+  TRAP  id=1592 cfg= 88 sing_wrist     +pitch   FEASIBLE_1ST /RECONFIG_FAR  p1=0.78 dq=2.3285 pf=0.1 prog=0.142 early=0.421 near=-
+  TRAP  id=1743 cfg= 96 sing_wrist     -tool_y  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.92 dq=None pf=0.1 prog=0.147 early=0.141 near=-
+  (* = trap_strict, + = trap_path only)

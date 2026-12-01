@@ -1,0 +1,12 @@
+#!/bin/bash
+# RoboCorea: prefer wired. Disable Wi-Fi when enp2s0 comes up; re-enable on down.
+# (Prevents the same static IP from being live on both interfaces at once.)
+# Only for the RoboCorea profile: the S32K344 board link ("s32-board", 192.168.100.1/24,
+# never the default route) must keep Wi-Fi up for internet.
+IFACE="$1"; ACTION="$2"
+[ "$IFACE" = "enp2s0" ] || exit 0
+[ "$CONNECTION_ID" = "s32-board" ] && exit 0
+case "$ACTION" in
+  up)   nmcli radio wifi off ;;
+  down) nmcli radio wifi on  ;;
+esac

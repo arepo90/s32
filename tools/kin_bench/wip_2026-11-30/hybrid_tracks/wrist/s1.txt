@@ -1,0 +1,10 @@
+== {"sw_pow":2,"sw_mref":0.7,"sw_acc_on":0.1,"sw_acc_full":0.2,"sw_acc_tau":5}
+  warnings.warn(f"A NumPy version >={np_minversion} and <{np_maxversion}"
+boot_yaw trans 0.0779 (max 0.0779) prog 0.611 off 0.330 qend [-1.571  0.     0.002  1.527  0.973 -1.57 ]
+chatter_wrist          prog 0.772 off 0.143 stuck 0.057 viol 0
+wrist_lost_dir         prog 0.838 off 0.135 stuck 0.013 viol 0
+wrist_lost_dir_exact   prog 0.821 off 0.055 stuck 0.094 viol 0
+slow_fine              prog 0.644 off 0.230 stuck 0.000 viol 0
+wrist_cross            prog 1.000 off 0.000 stuck 0.000 viol 0
+boot_zero              prog 0.985 off 0.013 stuck 0.000 viol 0
+whip_max 15.39 prog_min 0.215

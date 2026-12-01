@@ -1,0 +1,44 @@
+# arm_servo parameters: the single tuning point for feel and safety.
+servo_node:
+  ros__parameters:
+    base_frame: base_link
+    tip_frame: Link6
+    command_frame: world_link      # stick axes are interpreted in this frame (z up)
+
+    # Differential-kinematics solver: a module in arm_servo/solvers/
+    # (run `ros2 run arm_servo servo_node --ros-args -p solver:=nope` to list them).
+    solver: qp_dik
+    solver_params: '{}'            # JSON kwargs passed to the solver's make_solver()
+
+    publish_rate: 100.0            # Hz: solver + /joint_states rate
+    max_joint_speed: 1.5           # rad/s per joint (hard clamp in the node, also given to the solver)
+    max_linear_speed: 0.15         # m/s at full stick
+    max_angular_speed: 0.5         # rad/s at full stick
+    linear_accel: 1.5              # m/s^2   command ramp (keys/sticks are steps; joints shouldn't be)
+    angular_accel: 5.0             # rad/s^2
+    joy_timeout: 0.5               # s without /joy -> stop
+    stick_deadzone: 0.1
+    trigger_deadzone: 0.1
+    trigger_rest: 1.0              # joy_node + Xbox: triggers rest at +1, fully pressed -1
+    trigger_pressed: -1.0
+    rotation_frame: world          # world | tool   (Y button / T key toggles)
+
+    # Seed of the open-loop command. MUST match the arm's real pose at startup:
+    # the firmware boots with every joint at 0 (stowed). q = 0 is exactly
+    # wrist-singular; the solver is chosen to start cleanly from it.
+    initial_positions: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    home_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]          # Back / H
+    ready_pose: [0.0, -1.7, 0.969, 0.0, -0.9, 0.0]     # Start / G: well-conditioned, EE ~0.36 m out
+    pose_move_speed: 0.5           # fraction of max_joint_speed at the peak of a pose move
+
+keyboard_joy:
+  ros__parameters:
+    rate: 50.0
+    fine_scale: 0.3                # stick deflection while Shift is held
+    release_debounce_ms: 40        # X11 auto-repeat debounce
+
+joy_node:
+  ros__parameters:
+    device_id: 0
+    deadzone: 0.05
+    autorepeat_rate: 20.0          # keep publishing while a stick is held still (servo times out otherwise)

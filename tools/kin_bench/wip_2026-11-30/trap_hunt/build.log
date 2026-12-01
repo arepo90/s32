@@ -1,0 +1,12 @@
+sampled 160 configs in 25.8s
+oracle done in 218.7s -> /tmp/claude-1000/-home-arepo--claude-spares-spare-FgABJP/e67861f7-55a2-448d-9e4c-5f4692bfac35/scratchpad/trap/cases.json  (2880 cases)
+category             n  FEASIBLE_1ST RECONFIG_NEAR  RECONFIG_FAR BLOCKED_LIMIT BLOCKED_WORKS
+driven             720    658/453         1/1          17/55         40/193         4/18    
+limit              864    730/329         1/1          21/79         94/360        18/95    
+sing_folded        144    127/74          1/1           5/12         11/57          0/0     
+sing_shoulder      144    122/53          0/0           7/33         12/51          3/7     
+sing_stretch       144    119/67          6/6           5/6           2/3          12/62    
+sing_wrist         144    116/57          0/0          10/35         12/36          6/16    
+uniform            720    671/488         4/4          23/70         19/113         3/45    
+ALL               2880   2543/1521       13/13         88/290       190/813        46/243   
+(cells: spec label / strict label)

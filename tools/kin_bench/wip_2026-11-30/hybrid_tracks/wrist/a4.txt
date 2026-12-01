@@ -1,0 +1,4 @@
+== {"sw_dwell":0.0,"sw_hyst_err":0,"sw_hyst_rot":0}
+chatter_wrist          prog 0.779 off 0.142 stuck 0.053 viol 0
+wrist_lost_dir         prog 0.839 off 0.135 stuck 0.013 viol 0
+wrist_lost_dir_exact   prog 0.821 off 0.055 stuck 0.094 viol 0

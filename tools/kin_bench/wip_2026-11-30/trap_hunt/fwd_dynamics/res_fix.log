@@ -1,0 +1,23 @@
+solver trap/fwd_dynamics/fix/solver.py
+2880 cases in 764s
+-> trap/fwd_dynamics/res_fix.json
+-- spec label  (TRAP = prog<0.15 & FEASIBLE_1ST|RECONFIG_NEAR)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        2543  0.869  0.138      2     2     0       0   185      19    0    0
+RECONFIG_NEAR         13  0.931  0.093      0     0     0       0     0       0    0    0
+RECONFIG_FAR          88  0.638  0.174      6     0     0       0     0       0    0    0
+BLOCKED_LIMIT        190  0.333  0.260     37     0     0       0     0       0    0    0
+BLOCKED_WORKSPACE     46  0.270  0.269     12     0     0       0     0       0    0    0
+ALL                 2880  0.817  0.149     57     2     0       0   185      19    0    0
+-- strict label (FEASIBLE_1ST also needs the 0.3 s target nearby)
+label                  n   prog    off  stuck  TRAP Tpath Tstrict  SLOW Sstrict  nan limv
+FEASIBLE_1ST        1521  0.953  0.062      0     0     0       0    19      19    0    0
+RECONFIG_NEAR         13  0.931  0.093      0     0     0       0     0       0    0    0
+RECONFIG_FAR         290  0.768  0.185      6     0     0       0    20       0    0    0
+BLOCKED_LIMIT        813  0.634  0.261     39     2     0       0   112       0    0    0
+BLOCKED_WORKSPACE    243  0.633  0.279     12     0     0       0    34       0    0    0
+ALL                 2880  0.817  0.149     57     2     0       0   185      19    0    0
+by category (trap/trap_path/trap_strict/slow/n): driven=0/0/0/40/720  limit=1/0/0/57/864  sing_folded=1/0/0/12/144  sing_shoulder=0/0/0/12/144  sing_stretch=0/0/0/4/144  sing_wrist=0/0/0/4/144  uniform=0/0/0/56/720
+  TRAP  id=1909 cfg=106 sing_folded    -x       FEASIBLE_1ST /BLOCKED_LIMIT p1=0.71 dq=None pf=0.2 prog=0.140 early=0.331 near=-
+  TRAP  id=1239 cfg= 68 limit          -tool_y  FEASIBLE_1ST /BLOCKED_LIMIT p1=0.88 dq=None pf=0.3 prog=0.141 early=0.380 near=J5lo
+  (* = trap_strict, + = trap_path only)

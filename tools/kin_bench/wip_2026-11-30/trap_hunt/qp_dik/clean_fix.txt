@@ -1,0 +1,16 @@
+236 blocked cases, 60 stuck (prog<0.15)
+[all] late speed mean 0.369 p90 0.650 | late off mean 0.216 p90 0.282 max 0.386 | backwards>0.05: 1 | flips>2: 13 | qdd>30: 0
+[stuck] late speed mean 0.172 p90 0.235 | late off mean 0.153 p90 0.201 max 0.371 | backwards>0.05: 1 | flips>2: 3 | qdd>30: 0
+blocking limit (oracle past_limits): {'WS': 46, 'J6hi': 35, 'J4lo': 33, 'J6lo': 29, 'J5hi': 29, 'J2hi': 26, 'J4hi': 26, 'J5lo': 25, 'J1hi': 18, 'J3lo': 17, 'J1lo': 12, 'J3hi': 12, 'J2lo': 12}
+joints at limit at end: {'-': 41, 'J5lo': 31, 'J6hi': 30, 'J2hi': 29, 'J5hi': 26, 'J6lo': 24, 'J4lo': 22, 'J1lo': 18, 'J4hi': 18, 'J1hi': 15, 'J3lo': 15, 'J3hi': 14, 'J2lo': 14, 'ELB': 9}
+label x cmd-type: {('LIMIT', 'lin'): 86, ('LIMIT', 'tool'): 60, ('LIMIT', 'ang'): 44, ('WORKSPACE', 'lin'): 30, ('WORKSPACE', 'tool'): 8, ('WORKSPACE', 'ang'): 8}
+  worst id=458 +pitch   LIMIT     prog=+0.316 speed=0.352 off=0.247 back=0.000 flips=18 qdd=20.0 past=['J4lo'] end=[]
+  worst id=272 +y       WORKSPACE prog=+0.059 speed=0.385 off=0.371 back=0.004 flips=9 qdd=20.0 past=[] end=['J1lo']
+  worst id=1710 +x       LIMIT     prog=+0.361 speed=0.464 off=0.260 back=0.000 flips=4 qdd=16.8 past=['J5hi'] end=[]
+  worst id=1911 -y       LIMIT     prog=+0.294 speed=0.360 off=0.203 back=0.000 flips=5 qdd=9.1 past=['J2hi', 'J5lo'] end=['J2hi', 'J5lo']
+  worst id=1568 +y       LIMIT     prog=+0.312 speed=0.352 off=0.249 back=0.000 flips=4 qdd=20.0 past=['J2hi', 'J4lo', 'J6hi'] end=[]
+  worst id=2786 +tool_y  LIMIT     prog=+0.257 speed=0.437 off=0.386 back=0.000 flips=1 qdd=20.0 past=['J4hi'] end=[]
+  worst id=2234 +y       LIMIT     prog=+0.405 speed=0.395 off=0.277 back=0.000 flips=3 qdd=20.0 past=['J4hi'] end=[]
+  worst id=919 -x       LIMIT     prog=+0.502 speed=0.426 off=0.210 back=0.000 flips=4 qdd=20.0 past=['J3lo'] end=['J2hi']
+  worst id=1383 -tool_y  LIMIT     prog=+0.399 speed=0.489 off=0.282 back=0.000 flips=2 qdd=0.1 past=['J1lo', 'J6hi'] end=['J1lo']
+  worst id=2012 +tool_y  LIMIT     prog=+0.391 speed=0.483 off=0.282 back=0.000 flips=2 qdd=20.0 past=['J5hi', 'J6lo'] end=['J6lo']

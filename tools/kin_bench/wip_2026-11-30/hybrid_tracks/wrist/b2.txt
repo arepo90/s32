@@ -1,0 +1,2 @@
+== {"sw_pow":0,"sw_branch":false}
+slow_fine              prog 0.950 off 0.094 stuck 0.000 viol 0
