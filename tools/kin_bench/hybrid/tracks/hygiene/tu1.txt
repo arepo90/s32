@@ -1,0 +1,26 @@
+/usr/lib/python3/dist-packages/scipy/__init__.py:146: UserWarning: A NumPy version >=1.17.3 and <1.25.0 is required for this version of SciPy (detected version 1.26.4
+  warnings.warn(f"A NumPy version >={np_minversion} and <{np_maxversion}"
+== j6  total cmd 1.244  progress 0.694
+  pin=0 u=[0.0,0.5) resp= -1.0 ticks= 409 cmd%= 40.6 along%= 40.40 (ratio 0.99) off/along=0.02
+  pin=1 u=[0.0,0.5) resp=  0.2 ticks=  26 cmd%=  2.6 along%=  2.47 (ratio 0.94) off/along=0.23
+  pin=1 u=[0.0,0.5) resp=  0.3 ticks=  56 cmd%=  5.6 along%=  5.05 (ratio 0.90) off/along=0.32
+  pin=1 u=[0.0,0.5) resp=  0.4 ticks=  69 cmd%=  6.9 along%=  5.63 (ratio 0.81) off/along=0.44
+  pin=1 u=[0.0,0.5) resp=  0.6 ticks=   3 cmd%=  0.3 along%=  0.24 (ratio 0.79) off/along=0.34
+  pin=1 u=[0.0,0.5) resp=  0.8 ticks=   2 cmd%=  0.2 along%=  0.13 (ratio 0.64) off/along=0.35
+  pin=1 u=[0.5,1.0) resp=  0.4 ticks=   2 cmd%=  0.2 along%=  0.15 (ratio 0.76) off/along=0.50
+  pin=1 u=[0.5,1.0) resp=  0.5 ticks= 145 cmd%= 14.6 along%=  8.97 (ratio 0.62) off/along=0.59
+  pin=1 u=[0.5,1.0) resp=  0.6 ticks=  65 cmd%=  6.5 along%=  3.01 (ratio 0.46) off/along=0.67
+  pin=1 u=[0.5,1.0) resp=  0.8 ticks=   2 cmd%=  0.2 along%=  0.07 (ratio 0.35) off/along=0.55
+  pin=1 u=[1.0,1.5) resp=  0.8 ticks= 221 cmd%= 22.2 along%=  3.31 (ratio 0.15) off/along=1.38
+== joint_limit_roll  total cmd 0.932  progress 0.851
+  pin=0 u=[0.0,0.5) resp= -1.0 ticks= 467 cmd%= 60.8 along%= 60.81 (ratio 1.00) off/along=0.00
+  pin=1 u=[0.0,0.5) resp=  0.4 ticks=   1 cmd%=  0.2 along%=  0.16 (ratio 0.78) off/along=0.50
+  pin=1 u=[0.0,0.5) resp=  0.5 ticks=  96 cmd%= 19.8 along%= 14.27 (ratio 0.72) off/along=0.59
+  pin=1 u=[0.0,0.5) resp=  0.6 ticks=  13 cmd%=  1.6 along%=  1.08 (ratio 0.70) off/along=0.57
+  pin=1 u=[0.5,1.0) resp=  0.5 ticks=  66 cmd%=  8.9 along%=  4.76 (ratio 0.54) off/along=0.64
+  pin=1 u=[0.5,1.0) resp=  0.6 ticks=  65 cmd%=  8.7 along%=  4.02 (ratio 0.46) off/along=0.67
+== big_yaw  total cmd 0.862  progress 0.888
+  pin=0 u=[0.0,0.5) resp= -1.0 ticks= 519 cmd%= 73.3 along%= 73.23 (ratio 1.00) off/along=0.00
+  pin=1 u=[0.0,0.5) resp=  0.6 ticks=   3 cmd%=  0.4 along%=  0.35 (ratio 0.81) off/along=0.32
+  pin=1 u=[0.5,1.0) resp=  0.5 ticks= 157 cmd%= 22.1 along%= 13.20 (ratio 0.60) off/along=0.60
+  pin=1 u=[0.5,1.0) resp=  0.6 ticks=  29 cmd%=  4.2 along%=  2.03 (ratio 0.48) off/along=0.66

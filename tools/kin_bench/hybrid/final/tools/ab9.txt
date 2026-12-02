@@ -1,0 +1,7 @@
+{"cb_persist": false} prog 0.6992 stuck 0.1613 fr1s 4.00 per-seed [0.699]
+{"stop_fall": 0} prog 0.6980 stuck 0.1332 fr1s 3.00 per-seed [0.698]
+{"elb_strict": false} prog 0.6994 stuck 0.1600 fr1s 4.00 per-seed [0.699]
+{"bu_strict": false} prog 0.6671 stuck 0.1274 fr1s 3.00 per-seed [0.667]
+{"sw_pin_band": false} prog 0.6994 stuck 0.1600 fr1s 4.00 per-seed [0.699]
+{"sw_acc_cap": false} prog 0.6994 stuck 0.1600 fr1s 4.00 per-seed [0.699]
+{"cont_reset": false} prog 0.6996 stuck 0.1600 fr1s 4.00 per-seed [0.7]

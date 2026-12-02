@@ -1,0 +1,6 @@
+..:on10.0_off0.0_x1 {'creep_m': 0.0073, 'path_m': 0.0073, 'push_s': 10.0, 'viol': 0}
+..:on1.0_off0.3_x10 {'creep_m': 0.0109, 'path_m': 0.011, 'push_s': 10.0, 'viol': 0}
+..:on1.0_off0.7_x10 {'creep_m': 0.0156, 'path_m': 0.0157, 'push_s': 10.0, 'viol': 0}
+..:on0.5_off0.2_x20 {'creep_m': 0.0115, 'path_m': 0.0115, 'push_s': 10.0, 'viol': 0}
+..:on2.0_off0.7_x5 {'creep_m': 0.0114, 'path_m': 0.0114, 'push_s': 10.0, 'viol': 0}
+..:on0.3_off0.3_x30 {'creep_m': 0.0187, 'path_m': 0.0188, 'push_s': 9.0, 'viol': 0}

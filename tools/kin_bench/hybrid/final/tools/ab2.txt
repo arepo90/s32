@@ -1,0 +1,2 @@
+{"stop_ss": false} prog 0.8221 stuck 0.0551 fr1s 1.10 per-seed [0.802, 0.918, 0.636, 0.908, 0.822, 0.723, 0.795, 0.865, 0.937, 0.815]
+{"cont_reset": false, "cb_persist": false, "stop_ss": false, "bu_tau_s": 0, "elb_strict": false, "bu_strict": false, "sw_pin_band": false, "sw_acc_cap": false} prog 0.8250 stuck 0.0580 fr1s 1.40 per-seed [0.802, 0.921, 0.631, 0.911, 0.82, 0.747, 0.8, 0.861, 0.937, 0.821]

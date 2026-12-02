@@ -1,0 +1,236 @@
+--- ../../cands/qp_dik/solver.py	2026-11-30 18:56:35.713152921 -0600
++++ solver.py	2026-12-01 17:13:26.501579352 -0600
+@@ -220,6 +220,29 @@
+                  u_pow=0.0,           # beyond u1 the multiplier keeps falling as (u1/u)^u_pow
+                  neo=False,           # sigma_min velocity damper (NEO-style), experiment only
+                  neo_si=0.03, neo_ss=0.005, neo_xi=0.5,
++                 # ---- [WRIST TRACK] grafts #3/#4/#5 (see _wrist_swing). All flags default ON;
++                 # with all three off, the original _swing_pref runs unchanged.
++                 sw_prop=True,        # #3 swing rate proportional to lost demand, stick-ramped
++                 sw_branch=True,      # #4 non-local limit-aware J4 branch (+ hysteresis/dwell)
++                 sw_couple=True,      # #5 exact arm/wrist coupling for the wrist demand
++                 sw_wref=0.5,         # rad/s: exact J4 rate |w_n|/|sin q5| at which the swing is full rate
++                 sw_vfull=0.15,       # m/s   full-stick linear speed (stick-magnitude normalisation)
++                 sw_wfull=0.5,        # rad/s full-stick angular speed
++                 sw_mref=0.5,         # stick fraction at which the swing ramp reaches 1
++                 sw_pow=3.0,          # ramp = min(1, m/sw_mref)^sw_pow
++                 sw_mdecay=2.0,       # 1/s: stick magnitude for the ramp is peak-held, decaying at this rate
++                 sw_lead=0.05,        # s: stick-rate lead, m_eff = m + sw_lead * max(dm/dt, 0) (a stick being
++                                      #    pushed up is treated as where it is heading; not peak-held)
++                 sw_gmix=True,        # n0 pin weight = g5 * max(1 - ramp, base gate) instead of g5
++                 sw_hyst_err=0.10,    # rad: other branch must cut the residual by this much to switch
++                 sw_hyst_rot=0.35,    # rad: ... or (equal residual) be this much shorter
++                 sw_dwell=0.3,        # s: minimum time on a branch before switching
++                 sw_s_tie=0.05,       # |sin q5| above which, between equal-residual branches, the one whose
++                                      # first-order effect agrees with the demand is preferred (donor s_tie)
++                 sw_floor_arm=1e-4,   # arm 3x3 singular values below this are dropped (pinv), not damped
++                 sw_acc_on=0.10,      # rad: accumulated lost rotation where the sustained-demand ramp starts
++                 sw_acc_full=0.20,    # rad: ... and is complete
++                 sw_acc_tau=5.0,      # s: leak time constant of the accumulated lost rotation
+                  ):
+         self.kin, self.dt = kin, dt
+         self.fk = _FastKin(kin)
+@@ -240,6 +263,16 @@
+         self.q5_on, self.q5_w = q5_on, q5_w
+         self.adapt, self.u0, self.u1, self.rho_lo, self.u_pow = adapt, u0, u1, rho_lo, u_pow
+         self.neo, self.neo_si, self.neo_ss, self.neo_xi = neo, neo_si, neo_ss, neo_xi
++        # [WRIST TRACK] params
++        self.sw_prop, self.sw_branch, self.sw_couple = sw_prop, sw_branch, sw_couple
++        self.sw_wref, self.sw_vfull, self.sw_wfull = sw_wref, sw_vfull, sw_wfull
++        self.sw_mref, self.sw_pow, self.sw_mdecay = sw_mref, sw_pow, sw_mdecay
++        self.sw_hyst_err, self.sw_hyst_rot = sw_hyst_err, sw_hyst_rot
++        self.sw_dwell_n = int(round(sw_dwell / dt))
++        self.sw_s_tie = sw_s_tie
++        self.sw_lead, self.sw_gmix = sw_lead, sw_gmix
++        self.sw_floor_arm = sw_floor_arm
++        self.sw_acc_on, self.sw_acc_full, self.sw_acc_tau = sw_acc_on, sw_acc_full, sw_acc_tau
+         self.n0 = np.array([0, 0, 0, 1, 0, -1], float) / math.sqrt(2.0)
+         self.C = np.vstack([np.eye(8), -np.eye(8)])
+         self.reset(np.zeros(6))
+@@ -251,6 +284,10 @@
+         self.p_ref, self.R_ref = pe.copy(), R.copy()
+         self.qd_prev = np.zeros(6)
+         self.sw_dir = 0.0
++        self.sw_d, self.sw_held = 0, 0      # [WRIST TRACK] chosen J4 branch (+1/-1/0), ticks held
++        self.sw_acc = 0.0                   # [WRIST TRACK] leaky integral of the lost rotation (rad)
++        self.sw_m = 0.0                     # [WRIST TRACK] peak-held stick magnitude
++        self.sw_mraw = 0.0                  # [WRIST TRACK] previous raw stick magnitude (for the lead)
+         self.elbow_side = 1.0 if q0[2] > self.elbow_q3 else -1.0
+         self.info = {}
+ 
+@@ -333,6 +370,163 @@
+         return r, gate, need
+ 
+     # ------------------------------------------------------------------
++    # [WRIST TRACK] grafts #3 (rate ~ lost demand), #4 (non-local J4 branch), #5 (exact coupling)
++    # ------------------------------------------------------------------
++    def _wrist_demand(self, z, pj, pe, xd):
++        """Wrist angular-velocity demand split on (a5, n = a4 x a5).
++
++        #5 exact coupling: the arm (J1..J3) moves the wrist centre for the angular velocity the
++        wrist can actually ACHIEVE (w - beta n), so the lost component never drags the arm along:
++            qa = Ja^+ (v - (w - beta n) x r),  beta = (w - Jwa qa) . n   (scalar fixed point, closed form)
++        Ja^+ is an SVD pseudo-inverse with modes below sw_floor_arm dropped (no Tikhonov damping)."""
++        wc = pj[4]
++        r = pe - wc
++        v, w = xd[:3], xd[3:]
++        Ja = np.cross(z[:3], wc - pj[:3]).T
++        Jwa = z[:3].T
++        a4, a5 = z[3], z[4]
++        n = np.cross(a4, a5)
++        n /= max(np.linalg.norm(n), 1e-9)
++        if not self.sw_couple:                      # original damped 3x3
++            qa = Ja.T @ np.linalg.solve(Ja @ Ja.T + 1e-4 * np.eye(3), v - np.cross(w, r))
++            ww = w - Jwa @ qa
++            return float(ww @ a5), float(ww @ n), n
++        U, S, Vt = np.linalg.svd(Ja)
++        inv = np.where(S > self.sw_floor_arm, 1.0 / np.maximum(S, 1e-300), 0.0)
++        P = (Vt.T * inv) @ U.T
++        qa0 = P @ (v - np.cross(w, r))
++        gq = P @ np.cross(n, r)
++        b0 = float((w - Jwa @ qa0) @ n)
++        den = 1.0 + float(n @ (Jwa @ gq))
++        beta = b0 / den if abs(den) > 0.2 else b0
++        ww = w - Jwa @ (qa0 + beta * gq)
++        return float(ww @ a5), beta, n
++
++    def _branch_plan(self, q, al, be, c, fo):
++        """#4: J4 rotation that aligns a5 with the demanded tilt line (mod pi) -- the exact
++        spherical-wrist subproblem (a5 turns about a4 under J4; J6 = -dJ4/cos q5 keeps the tool) --
++        for d = +1 / -1, and the fraction t of it that fits BOTH the J4 and J6 limits.
++        Pick: smallest residual, then (only if |sin q5| >= sw_s_tie) the branch whose first-order
++        effect fo = sign of the J4/J6 counter-rotation that helps the demand agrees, then smaller
++        rotation, then +1. Hysteresis + minimum dwell before leaving the current branch."""
++        dp = math.atan2(be, al) % math.pi
++        m = self.sw_margin
++        lo4, hi4, lo6, hi6 = self.lo[3] + m, self.hi[3] - m, self.lo[5] + m, self.hi[5] - m
++        cc = c if abs(c) > 0.3 else math.copysign(0.3, c)
++        cands = []
++        for d, delta in ((1, dp), (-1, dp - math.pi)):
++            t = 1.0
++            if abs(delta) > 1e-9:
++                q4t = q[3] + delta
++                if q4t > hi4:
++                    t = min(t, max(hi4 - q[3], 0.0) / delta)
++                if q4t < lo4:
++                    t = min(t, max(q[3] - lo4, 0.0) / -delta)
++                d6 = -delta / cc
++                q6t = q[5] + d6
++                if q6t > hi6:
++                    t = min(t, max(hi6 - q[5], 0.0) / d6)
++                if q6t < lo6:
++                    t = min(t, max(q[5] - lo6, 0.0) / -d6)
++            t = max(t, 0.0)
++            cands.append((d, delta, t, abs(delta) * (1.0 - t)))
++        best = min(cands, key=lambda k: (round(k[3], 3), 0 if fo == 0 or k[0] == fo else 1,
++                                         round(abs(k[1]), 3), -k[0]))
++        if self.sw_d != 0 and best[0] != self.sw_d:
++            cur = cands[0] if cands[0][0] == self.sw_d else cands[1]
++            better = (cur[3] - best[3] > self.sw_hyst_err) or \
++                (abs(cur[3] - best[3]) <= self.sw_hyst_err and abs(cur[1]) - abs(best[1]) > self.sw_hyst_rot)
++            if not (better and self.sw_held >= self.sw_dwell_n):
++                best = cur
++        if best[0] != self.sw_d:
++            self.sw_d, self.sw_held = best[0], 0
++        else:
++            self.sw_held += 1
++        return best[1], best[2]
++
++    def _branch_base(self, q, al, be, f1):
++        """Original local branch scoring (used when sw_branch=False). Returns (delta, t=1)."""
++        d1 = math.atan2(be, al)
++        d2 = d1 - math.pi if d1 > 0 else d1 + math.pi
++        m = self.sw_margin
++        dmin = max(self.lo[3] + m - q[3], q[5] - (self.hi[5] - m))
++        dmax = min(self.hi[3] - m - q[3], q[5] - (self.lo[5] + m))
++        best, bscore = 0.0, -np.inf
++        for dd, j5dir in ((d1, 1.0), (d2, -1.0)):
++            dc = min(max(dd, dmin), dmax) if dmin <= dmax else 0.0
++            score = math.cos(dd - dc) - 0.05 * abs(dc)
++            room5 = (self.hi[4] - q[4]) if j5dir > 0 else (q[4] - self.lo[4])
++            score -= 0.3 * max(0.0, 0.5 - room5)
++            if self.sw_dir != 0.0 and dc * self.sw_dir > 0:
++                score += 0.15
++            elif dc * f1 > 0:
++                score += 0.05
++            if score > bscore:
++                best, bscore = dc, score
++        self.sw_dir = math.copysign(1.0, best) if abs(best) > 1e-3 else 0.0
++        return best, 1.0
++
++    def _wrist_swing(self, q, z, pj, pe, J, xd, v):
++        """Replacement for _swing_pref: returns (r, weight gate, need) for the n0 soft cost.
++
++        #3: r = d * min(v_sw, k_sw |delta_rem|) * clip(|w_n| / (|sin q5| w_ref), 0, 1) * ramp(stick),
++            ramp = min(1, m / sw_mref)^sw_pow, m = stick magnitude. No floor: the rate goes to 0 with
++            the lost demand and with the stick. The cost weight is mu_sw * g5 (q5 proximity only), so
++            within the near-singular band the J4/J6 null rate is set by r and the QP cannot whip the
++            wrist through the weak first-order counter-rotation (8/|sin q5| rad per m-eq) either."""
++        # stick magnitude for the ramp: peak-held (a reversal keeps the swing going) plus a rate lead
++        # (a stick being pushed up counts as where it is heading; the lead is not peak-held)
++        mr = max(math.sqrt(float(v[:3] @ v[:3])) / self.sw_vfull, math.sqrt(float(v[3:] @ v[3:])) / self.sw_wfull)
++        self.sw_m = max(mr, self.sw_m - self.sw_mdecay * self.dt)
++        self._stick_m = max(self.sw_m, mr + self.sw_lead * max(mr - self.sw_mraw, 0.0) / self.dt)
++        self.sw_mraw = mr
++        g5 = 1.0 - _smooth((abs(q[4]) - self.q5_on) / self.q5_w)
++        al, be, n = self._wrist_demand(z, pj, pe, xd)
++        s5 = abs(math.sin(q[4]))
++        if g5 <= 0.0:
++            self.sw_acc *= 1.0 - self.dt / self.sw_acc_tau
++            return 0.0, 0.0, 0.0
++        if self.sw_prop:    # leaky integral of the rotation the straight wrist cannot make
++            lost = abs(be) * min(1.0, abs(be) / (max(s5, 1e-4) * self.sw_wref)) * g5
++            self.sw_acc += self.dt * (lost - self.sw_acc / self.sw_acc_tau)
++        mag = math.hypot(al, be)
++        if self.sw_prop:
++            need = abs(be) / (max(s5, 1e-4) * self.sw_wref)
++            ramp = min(1.0, self._stick_m / self.sw_mref) ** self.sw_pow
++            # sustained demand: once the operator has asked for > sw_acc_on rad of rotation the wrist
++            # cannot make, reconfigure regardless of how small the stick is
++            ramp = max(ramp, _smooth((self.sw_acc - self.sw_acc_on) / (self.sw_acc_full - self.sw_acc_on)))
++            gate = g5
++            if self.sw_gmix:
++                # the n0 rate is pinned to r only as far as the stick is small (1 - ramp): a big stick gets
++                # the base gate, so the QP may still use J4/J6 counter-rotation as a first-order
++                # substitute (e.g. for a pinned J1) where the decoupled demand sees no lost rotation
++                gb = _smooth((need - self.need0) / self.need_w) * _smooth(mag / self.sw_demand)
++                gate = g5 * max(1.0 - ramp, gb)
++                if gate <= 0.0:
++                    return 0.0, 0.0, need
++        else:
++            need = abs(be) / (max(s5, 1e-4) * self.sw_vcap)
++            gate = _smooth((need - self.need0) / self.need_w) * _smooth(mag / self.sw_demand) * g5
++            if gate <= 0.0:
++                self.sw_dir = 0.0
++                return 0.0, 0.0, need
++        if mag < 1e-9:
++            return 0.0, gate, need
++        f1 = float((self.Wm * (J[:, 3] - J[:, 5])) @ (self.Wm * xd))
++        if self.sw_branch:
++            fo = (1 if f1 > 0 else -1) if (s5 >= self.sw_s_tie and abs(f1) > 1e-12) else 0
++            delta, t = self._branch_plan(q, al, be, float(z[5] @ z[3]), fo)
++        else:
++            delta, t = self._branch_base(q, al, be, f1)
++        rem = abs(delta) * t
++        if self.sw_prop:
++            rate = min(self.v_sw, self.k_sw * rem) * min(1.0, need) * ramp
++        else:
++            rate = min(self.v_sw, self.k_sw * rem)
++        return math.copysign(rate, delta), gate, need
++
++    # ------------------------------------------------------------------
+     def _neo_rows(self, q, S, U, Vt):
+         """Linearised sigma_min damper: dsigma/dq . qd >= -xi (sigma - ss)/(si - ss)."""
+         rows, rhs = [], []
+@@ -401,7 +595,10 @@
+ 
+         r_sw, gate, need = 0.0, 0.0, 0.0
+         if self.swing and not released:
+-            r_sw, gate, need = self._swing_pref(q, z, pj, pe, J, v + fb)
++            if self.sw_prop or self.sw_branch or self.sw_couple:      # [WRIST TRACK] hook
++                r_sw, gate, need = self._wrist_swing(q, z, pj, pe, J, v + fb, v)
++            else:
++                r_sw, gate, need = self._swing_pref(q, z, pj, pe, J, v + fb)
+ 
+         # ---- QP in x = [qd(6), s_l, s_a]
+         A = np.zeros((6, 8))

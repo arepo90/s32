@@ -1,0 +1,4 @@
+merged peak qdd [ -1.1   8.1 -15.  -20.    4.7  20. ] tick 0
+base peak qdd [  0.1  -0.1   0.  -20.    0.1  20. ] tick 0
+merged peak qdd [  1.1  -8.4  15.5 -20.   -4.9  20. ] tick 2
+base peak qdd [  1.1  -8.4  15.5 -20.   -4.9  20. ] tick 2

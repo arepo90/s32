@@ -1,0 +1,4 @@
+ramped merged: forks=62 worst J3 |qdd| after outward turn = 58.7 rad/s^2  at {'seed': 10, 'tick': 186, 'q': [0.8207, -1.9626, 2.8701, -0.8529, -0.7576, -1.1716], 'qd3': 0.701, 'd': 0.0027}
+ramped merged elbow_cross=False: forks=0 worst J3 |qdd| after outward turn = 0.0 rad/s^2  at None
+unramped merged: forks=55 worst J3 |qdd| after outward turn = 69.3 rad/s^2  at {'seed': 10, 'tick': 186, 'q': [0.8117, -1.9688, 2.8726, -0.8677, -0.7608, -1.1715], 'qd3': 0.723, 'd': 0.0003}
+unramped merged elbow_cross=False: forks=0 worst J3 |qdd| after outward turn = 0.0 rad/s^2  at None

@@ -1,0 +1,13 @@
+near ramp merged  stretch  ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(11, 852, 4)
+near ramp merged  wrist0   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(12, 118, 4)
+near ramp merged  corner   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(10, 108, 6)
+near ramp base    stretch  ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(4, 91, 6)
+near ramp base    wrist0   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(4, 513, 4)
+near ramp base    corner   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(1, 147, 6)
+near step merged  stretch  ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(4, 1462, 6)
+near step merged  wrist0   ticks_a>25=1 per_joint=[0, 0, 1, 0, 0, 0] vviol=0 worst=30 (pose,tick,joint)=(7, 1189, 3)
+near step merged  corner   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(5, 3, 2)
+near step base    stretch  ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(4, 1482, 1)
+near step base    wrist0   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(3, 24, 4)
+near step base    corner   ticks_a>25=0 per_joint=[0, 0, 0, 0, 0, 0] vviol=0 worst=20 (pose,tick,joint)=(5, 3, 2)
+[nearstretch 141s]

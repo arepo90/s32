@@ -1,0 +1,15 @@
+merged:x4_y2_-x2 {'q3_traj': [2.8729, 2.8981, 1.328, 1.3083], 'max_q3': 2.9629, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.968, 'inward_0p3': 0.794, 'prog': 0.812, 'qdd': 20.0, 'viol': 0}
+merged:x4_z1_rel_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 1.2577, 1.2372], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.968, 'inward_0p3': 0.766, 'prog': 0.787, 'qdd': 20.0, 'viol': 0}
+merged:x4_z1_rel_z2_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 2.861, 1.5393, 1.5256], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.985, 'inward_0p3': 0.897, 'prog': 0.792, 'qdd': 20.0, 'viol': 0}
+merged:x4_y1_rel_-y2_-x2 {'q3_traj': [2.8729, 2.9629, 2.9629, 2.9576, 1.2621, 1.2398], 'max_q3': 2.9629, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.947, 'inward_0p3': 0.669, 'prog': 0.834, 'qdd': 20.0, 'viol': 0}
+merged:x4_z.5_rel_x1_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 2.8729, 1.2517, 1.2289], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.942, 'inward_0p3': 0.536, 'prog': 0.691, 'qdd': 20.0, 'viol': 0}
+merged_noX:x4_y2_-x2 {'q3_traj': [2.8729, 2.8729, 1.3176, 1.2981], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.974, 'inward_0p3': 0.825, 'prog': 0.813, 'qdd': 20.0, 'viol': 0}
+merged_noX:x4_z1_rel_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 1.2577, 1.2372], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.968, 'inward_0p3': 0.766, 'prog': 0.787, 'qdd': 20.0, 'viol': 0}
+merged_noX:x4_z1_rel_z2_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 2.861, 1.5393, 1.5256], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.985, 'inward_0p3': 0.897, 'prog': 0.792, 'qdd': 20.0, 'viol': 0}
+merged_noX:x4_y1_rel_-y2_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 2.8596, 1.2294, 1.2075], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.97, 'inward_0p3': 0.802, 'prog': 0.84, 'qdd': 20.0, 'viol': 0}
+merged_noX:x4_z.5_rel_x1_-x2 {'q3_traj': [2.8729, 2.8729, 2.8729, 2.8729, 1.2517, 1.2289], 'max_q3': 2.8729, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.942, 'inward_0p3': 0.536, 'prog': 0.691, 'qdd': 20.0, 'viol': 0}
+base:x4_y2_-x2 {'q3_traj': [2.8727, 2.8727, 1.3175, 1.298], 'max_q3': 2.8727, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.974, 'inward_0p3': 0.825, 'prog': 0.813, 'qdd': 20.0, 'viol': 0}
+base:x4_z1_rel_-x2 {'q3_traj': [2.8727, 2.8727, 2.8727, 1.2577, 1.2372], 'max_q3': 2.8727, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.968, 'inward_0p3': 0.766, 'prog': 0.787, 'qdd': 20.0, 'viol': 0}
+base:x4_z1_rel_z2_-x2 {'q3_traj': [2.8727, 2.8727, 2.8727, 2.861, 1.5393, 1.5256], 'max_q3': 2.8727, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.985, 'inward_0p3': 0.897, 'prog': 0.792, 'qdd': 20.0, 'viol': 0}
+base:x4_y1_rel_-y2_-x2 {'q3_traj': [2.8727, 2.8727, 2.8727, 2.8594, 1.2293, 1.2074], 'max_q3': 2.8727, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.97, 'inward_0p3': 0.802, 'prog': 0.84, 'qdd': 20.0, 'viol': 0}
+base:x4_z.5_rel_x1_-x2 {'q3_traj': [2.8727, 2.8727, 2.8727, 2.8727, 1.2516, 1.2288], 'max_q3': 2.8727, 'n_cross': 0, 'ticks_1mrad': 0, 'inward': 0.942, 'inward_0p3': 0.536, 'prog': 0.691, 'qdd': 20.0, 'viol': 0}

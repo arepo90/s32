@@ -1,0 +1,32 @@
+ready   0 seed=303000 merged={'p': 0.975, 'off': 0.042, 'whip': 9.0, 'qdd': 20.0, 'viol': 0} base={'p': 0.977, 'off': 0.043, 'whip': 9.1, 'qdd': 20.0, 'viol': 0}
+ready   1 seed=303001 merged={'p': 0.943, 'off': 0.015, 'whip': 10.8, 'qdd': 11.0, 'viol': 0} base={'p': 0.943, 'off': 0.015, 'whip': 10.8, 'qdd': 11.0, 'viol': 0}
+ready   2 seed=303002 merged={'p': 0.921, 'off': 0.02, 'whip': 8.9, 'qdd': 9.0, 'viol': 0} base={'p': 0.922, 'off': 0.021, 'whip': 8.9, 'qdd': 9.0, 'viol': 0}
+ready   3 seed=303003 merged={'p': 0.98, 'off': 0.046, 'whip': 8.9, 'qdd': 11.1, 'viol': 0} base={'p': 0.98, 'off': 0.046, 'whip': 8.9, 'qdd': 11.1, 'viol': 0}
+ready   4 seed=303004 merged={'p': 1.0, 'off': 0.001, 'whip': 10.2, 'qdd': 10.6, 'viol': 0} base={'p': 1.0, 'off': 0.001, 'whip': 10.2, 'qdd': 10.6, 'viol': 0}
+ready   5 seed=303005 merged={'p': 0.997, 'off': 0.024, 'whip': 13.1, 'qdd': 20.0, 'viol': 0} base={'p': 0.999, 'off': 0.004, 'whip': 13.5, 'qdd': 15.1, 'viol': 0}
+ready   6 seed=303006 merged={'p': 0.98, 'off': 0.073, 'whip': 11.1, 'qdd': 20.0, 'viol': 0} base={'p': 0.98, 'off': 0.073, 'whip': 11.1, 'qdd': 20.0, 'viol': 0}
+ready   7 seed=303007 merged={'p': 0.855, 'off': 0.171, 'whip': 20.0, 'qdd': 20.0, 'viol': 0} base={'p': 0.851, 'off': 0.147, 'whip': 24.0, 'qdd': 20.0, 'viol': 0}
+ready   8 seed=303008 merged={'p': 0.997, 'off': 0.005, 'whip': 10.0, 'qdd': 11.6, 'viol': 0} base={'p': 0.997, 'off': 0.005, 'whip': 10.0, 'qdd': 11.6, 'viol': 0}
+ready   9 seed=303009 merged={'p': 0.999, 'off': 0.009, 'whip': 13.6, 'qdd': 13.7, 'viol': 0} base={'p': 0.999, 'off': 0.002, 'whip': 13.7, 'qdd': 13.7, 'viol': 0}
+ready  10 seed=303010 merged={'p': 0.868, 'off': 0.014, 'whip': 10.6, 'qdd': 17.9, 'viol': 0} base={'p': 0.897, 'off': 0.042, 'whip': 10.6, 'qdd': 12.2, 'viol': 0}
+ready  11 seed=303011 merged={'p': 0.945, 'off': 0.02, 'whip': 7.6, 'qdd': 12.4, 'viol': 0} base={'p': 0.946, 'off': 0.02, 'whip': 7.6, 'qdd': 9.0, 'viol': 0}
+ready  12 seed=303012 merged={'p': 0.967, 'off': 0.051, 'whip': 8.8, 'qdd': 9.1, 'viol': 0} base={'p': 0.967, 'off': 0.051, 'whip': 8.8, 'qdd': 9.1, 'viol': 0}
+ready  13 seed=303013 merged={'p': 0.833, 'off': 0.213, 'whip': 7.0, 'qdd': 11.8, 'viol': 0} base={'p': 0.835, 'off': 0.217, 'whip': 7.0, 'qdd': 10.0, 'viol': 0}
+ready  14 seed=303014 merged={'p': 0.862, 'off': 0.136, 'whip': 15.0, 'qdd': 19.9, 'viol': 0} base={'p': 0.866, 'off': 0.125, 'whip': 16.2, 'qdd': 16.0, 'viol': 0}
+ready  15 seed=303015 merged={'p': 0.896, 'off': 0.021, 'whip': 9.4, 'qdd': 8.9, 'viol': 0} base={'p': 0.902, 'off': 0.027, 'whip': 9.4, 'qdd': 8.9, 'viol': 0}
+ready  16 seed=303016 merged={'p': 0.927, 'off': 0.078, 'whip': 9.8, 'qdd': 17.0, 'viol': 0} base={'p': 0.93, 'off': 0.08, 'whip': 9.8, 'qdd': 8.9, 'viol': 0}
+ready  17 seed=303017 merged={'p': 0.994, 'off': 0.013, 'whip': 8.0, 'qdd': 8.3, 'viol': 0} base={'p': 0.994, 'off': 0.013, 'whip': 8.0, 'qdd': 8.3, 'viol': 0}
+ready  18 seed=303018 merged={'p': 0.989, 'off': 0.022, 'whip': 7.8, 'qdd': 10.0, 'viol': 0} base={'p': 0.989, 'off': 0.022, 'whip': 7.8, 'qdd': 10.0, 'viol': 0}
+ready  19 seed=303019 merged={'p': 1.0, 'off': 0.001, 'whip': 9.0, 'qdd': 12.6, 'viol': 0} base={'p': 1.0, 'off': 0.001, 'whip': 9.0, 'qdd': 12.6, 'viol': 0}
+ready  20 seed=303020 merged={'p': 0.988, 'off': 0.019, 'whip': 12.7, 'qdd': 20.0, 'viol': 0} base={'p': 0.989, 'off': 0.018, 'whip': 12.8, 'qdd': 20.0, 'viol': 0}
+ready  21 seed=303021 merged={'p': 0.999, 'off': 0.004, 'whip': 11.2, 'qdd': 20.0, 'viol': 0} base={'p': 0.998, 'off': 0.004, 'whip': 11.2, 'qdd': 20.0, 'viol': 0}
+ready  22 seed=303022 merged={'p': 0.868, 'off': 0.095, 'whip': 15.7, 'qdd': 12.1, 'viol': 0} base={'p': 0.873, 'off': 0.09, 'whip': 15.7, 'qdd': 12.1, 'viol': 0}
+ready  23 seed=303023 merged={'p': 0.915, 'off': 0.132, 'whip': 14.9, 'qdd': 20.0, 'viol': 0} base={'p': 0.895, 'off': 0.104, 'whip': 15.1, 'qdd': 20.0, 'viol': 0}
+ready  24 seed=303024 merged={'p': 0.995, 'off': 0.005, 'whip': 10.0, 'qdd': 8.7, 'viol': 0} base={'p': 0.995, 'off': 0.005, 'whip': 10.0, 'qdd': 8.7, 'viol': 0}
+ready  25 seed=303025 merged={'p': 0.957, 'off': 0.07, 'whip': 18.9, 'qdd': 20.0, 'viol': 0} base={'p': 0.954, 'off': 0.068, 'whip': 19.1, 'qdd': 20.0, 'viol': 0}
+ready  26 seed=303026 merged={'p': 1.0, 'off': 0.0, 'whip': 7.0, 'qdd': 6.3, 'viol': 0} base={'p': 1.0, 'off': 0.0, 'whip': 7.0, 'qdd': 6.3, 'viol': 0}
+ready  27 seed=303027 merged={'p': 0.982, 'off': 0.042, 'whip': 7.6, 'qdd': 9.4, 'viol': 0} base={'p': 0.982, 'off': 0.042, 'whip': 7.6, 'qdd': 9.4, 'viol': 0}
+ready  28 seed=303028 merged={'p': 0.958, 'off': 0.039, 'whip': 10.3, 'qdd': 9.0, 'viol': 0} base={'p': 0.958, 'off': 0.039, 'whip': 10.3, 'qdd': 9.0, 'viol': 0}
+ready  29 seed=303029 merged={'p': 0.996, 'off': 0.01, 'whip': 10.0, 'qdd': 9.0, 'viol': 0} base={'p': 0.996, 'off': 0.01, 'whip': 10.0, 'qdd': 9.0, 'viol': 0}
+SUMMARY {'start': 'ready', 'n': 30, 'seed0': 303, 'merged_mean': 0.9529, 'base_mean': 0.9538, 'n_regress': 0, 'n_gain': 0, 'merged_viol': 0, 'merged_qdd_max': 20.0, 'base_qdd_max': 20.0, 'merged_whip_max': 20.0, 'base_whip_max': 24.0}
+FIN

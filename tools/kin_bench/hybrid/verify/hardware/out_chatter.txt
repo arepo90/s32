@@ -1,0 +1,5 @@
+merged: chatter runs=8 ticks=198
+   random_joystick              runs=3 ticks=146 longest=94 maxamp=20.0 qdd>20.5:0 first=[(2, 1464, 94, 19.999999999997797), (3, 1468, 42, 8.656356337130022), (6, 1476, 10, 5.196292712069672)]
+   H:random_holdout_boot        runs=5 ticks=52 longest=19 maxamp=20.0 qdd>20.5:0 first=[(2, 773, 19, 9.176343843067535), (3, 773, 19, 20.0), (3, 964, 4, 6.430491719710552)]
+base: chatter runs=0 ticks=0
+

@@ -20,6 +20,7 @@ colcon build --symlink-install --packages-select arm_description arm_servo
 source install/setup.bash
 ros2 launch arm_servo servo.launch.py                 # keyboard window + RViz
 ros2 launch arm_servo servo.launch.py input:=joy      # Xbox pad (joy_node)
+tools/e2e/e2e_run.sh [solver]                         # end-to-end test (isolated, no RViz)
 ```
 
 Launch args: `input:=keyboard|joy|none`, `solver:=<name>`, `rviz:=true|false`,
@@ -61,6 +62,9 @@ keyboard window must have focus; losing focus releases all keys.
   ready/home pose at `pose_move_speed` × `max_joint_speed`. Any stick input
   cancels the move.
 - **No stick input.** With no `/joy` for `joy_timeout`, the command stops.
+- **Stuck explanations.** If the stick is held but the arm barely moves, the node logs why
+  (joint limit, singularity or solver trap) plus the solver's own reason when it has one,
+  e.g. `(solver: blocked: J5 at -limit)`. The same text is in `~/status` (`stuck`, `limiting`).
 
 All parameters are in `config/servo.yaml`.
 
@@ -75,7 +79,8 @@ on J1), joint limits, and starting from the singular q = 0 boot pose.
 
 | solver | status |
 |---|---|
-| `qp_dik` (default) | Constrained QP: hard position/velocity/acceleration bounds, slows down rather than bending the path. Best verified holdout result (progress 0.78, stuck 1.9%). Known gaps: small sticks near a straight wrist swing J4/J6 fast; weak when driving straight out of the folded q=0 corner (press G first). |
+| `qp_hybrid` (default) | `qp_dik` plus 8 grafts. No J4/J6 whip on small sticks (12 vs 144 rad/m). Stops instead of creeping sideways when a joint is pinned at a limit, and says which joint (`limiting` in the status). Better at the shoulder axis and out of the q=0 corner. Brakes on NaN or out-of-range input. Costs: more stops at limits; small rotations within ~0.1 rad of a straight wrist wait ~1.5 s before the wrist swings. Details and numbers: top-level README §6.4. |
+| `qp_dik` | The un-grafted core: constrained QP with hard position/velocity/acceleration bounds; slows down rather than bending the path. Best holdout progress (0.78), but small sticks near a straight wrist swing J4/J6 fast, and with a joint at a limit it creeps sideways instead of stopping. |
 | `null_escape` | Previous interim default. Best out of the q=0 corner, but freezes under gentle input near the wrist (stuck 23% on holdout). |
 | `decoupled_wrist` | Arm/wrist split. Freezes at exact stretch / exactly over the J1 axis. |
 | `dls_tuned` | Plain adaptive DLS fallback. Bends the path near singularities; can park J3 at its limit after a long outward push. |

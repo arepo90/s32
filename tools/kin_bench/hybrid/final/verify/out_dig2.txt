@@ -1,0 +1,1 @@
+dig2 J1-pinned push: runs 0 ticks 0 [] max qdd 20.0

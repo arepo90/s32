@@ -1,0 +1,49 @@
+lag merged  ready_x     | tau=None:prog=0.999 cA=12 cV=1.09 mV=1.09 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.378 cA=16 cV=0.21 mV=0.21 L=0e+00 fl=1 gap=0.005 | tau=0.05:prog=0.242 cA=16 cV=0.16 mV=0.12 L=0e+00 fl=1 gap=0.006 | tau=0.08:prog=0.157 cA=16 cV=0.18 mV=0.08 L=0e+00 fl=1 gap=0.006
+lag merged  ready_rz    | tau=None:prog=1.0 cA=5 cV=0.50 mV=0.50 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.396 cA=16 cV=0.21 mV=0.20 L=0e+00 fl=1 gap=0.005 | tau=0.05:prog=0.254 cA=16 cV=0.16 mV=0.13 L=0e+00 fl=1 gap=0.006 | tau=0.08:prog=0.164 cA=16 cV=0.17 mV=0.08 L=0e+00 fl=1 gap=0.006
+lag merged  fine_ty     | tau=None:prog=0.856 cA=20 cV=0.20 mV=0.20 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.6 cA=34 cV=0.20 mV=0.06 L=0e+00 fl=1 gap=0.001 | tau=0.05:prog=0.471 cA=36 cV=0.20 mV=0.04 L=0e+00 fl=1 gap=0.002 | tau=0.08:prog=0.348 cA=37 cV=0.20 mV=0.02 L=0e+00 fl=1 gap=0.002
+lag merged  boot_yaw    | tau=None:prog=0.605 cA=20 cV=1.49 mV=1.49 L=0e+00 fl=1 gap=0.000 | tau=0.03:prog=0.313 cA=25 cV=0.54 mV=0.41 L=0e+00 fl=1 gap=0.010 | tau=0.05:prog=0.201 cA=36 cV=0.42 mV=0.26 L=0e+00 fl=3 gap=0.012 | tau=0.08:prog=0.131 cA=38 cV=0.34 mV=0.17 L=0e+00 fl=2 gap=0.013
+lag merged  j6_hold     | tau=None:prog=0.333 cA=9 cV=0.50 mV=0.50 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.328 cA=3 cV=0.21 mV=0.20 L=0e+00 fl=0 gap=0.005 | tau=0.05:prog=0.254 cA=16 cV=0.16 mV=0.13 L=0e+00 fl=1 gap=0.006 | tau=0.08:prog=0.164 cA=16 cV=0.17 mV=0.08 L=0e+00 fl=1 gap=0.006
+lag merged  push_out_in | tau=None:prog=0.672 cA=20 cV=1.49 mV=1.49 L=0e+00 fl=1 gap=0.000 | tau=0.03:prog=0.378 cA=15 cV=0.42 mV=0.37 L=0e+00 fl=2 gap=0.009 | tau=0.05:prog=0.242 cA=16 cV=0.21 mV=0.15 L=0e+00 fl=2 gap=0.007 | tau=0.08:prog=0.157 cA=16 cV=0.17 mV=0.09 L=0e+00 fl=2 gap=0.006
+lag merged  rand        | tau=None:prog=0.966 cA=16 cV=0.93 mV=0.93 L=0e+00 fl=13 gap=0.000 | tau=0.03:prog=0.458 cA=18 cV=0.40 mV=0.39 L=0e+00 fl=11 gap=0.010 | tau=0.05:prog=0.298 cA=19 cV=0.24 mV=0.21 L=0e+00 fl=10 gap=0.010 | tau=0.08:prog=0.194 cA=19 cV=0.18 mV=0.12 L=0e+00 fl=10 gap=0.009
+lag base    ready_x     | tau=None:prog=0.999 cA=12 cV=1.09 mV=1.09 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.378 cA=16 cV=0.21 mV=0.21 L=0e+00 fl=1 gap=0.005 | tau=0.05:prog=0.242 cA=16 cV=0.16 mV=0.12 L=0e+00 fl=1 gap=0.006 | tau=0.08:prog=0.157 cA=16 cV=0.18 mV=0.08 L=0e+00 fl=1 gap=0.006
+lag base    ready_rz    | tau=None:prog=1.0 cA=5 cV=0.50 mV=0.50 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.396 cA=16 cV=0.21 mV=0.20 L=0e+00 fl=1 gap=0.005 | tau=0.05:prog=0.254 cA=16 cV=0.16 mV=0.13 L=0e+00 fl=1 gap=0.006 | tau=0.08:prog=0.164 cA=16 cV=0.17 mV=0.08 L=0e+00 fl=1 gap=0.006
+lag base    fine_ty     | tau=None:prog=0.83 cA=20 cV=1.45 mV=1.45 L=0e+00 fl=0 gap=0.000 | tau=0.03:prog=0.557 cA=20 cV=0.54 mV=0.41 L=0e+00 fl=1 gap=0.010 | tau=0.05:prog=0.441 cA=20 cV=0.42 mV=0.26 L=0e+00 fl=1 gap=0.012 | tau=0.08:prog=0.331 cA=20 cV=0.34 mV=0.17 L=0e+00 fl=4 gap=0.013
+lag base    boot_yaw    | tau=None:prog=0.603 cA=20 cV=1.49 mV=1.49 L=0e+00 fl=1 gap=0.000 | tau=0.03:prog=0.313 cA=27 cV=0.54 mV=0.41 L=0e+00 fl=1 gap=0.010 | tau=0.05:prog=0.201 cA=29 cV=0.42 mV=0.26 L=0e+00 fl=1 gap=0.012 | tau=0.08:prog=0.131 cA=31 cV=0.34 mV=0.17 L=0e+00 fl=1 gap=0.013
+lag base    j6_hold     | tau=None:prog=0.692 cA=13 cV=0.75 mV=0.75 L=0e+00 fl=2 gap=0.000 | tau=0.03:prog=0.372 cA=16 cV=0.21 mV=0.20 L=0e+00 fl=1 gap=0.005 | tau=0.05:prog=0.254 cA=16 cV=0.16 mV=0.13 L=0e+00 fl=1 gap=0.006 | tau=0.08:prog=0.164 cA=16 cV=0.17 mV=0.08 L=0e+00 fl=1 gap=0.006
+lag base    push_out_in | tau=None:prog=0.672 cA=20 cV=1.49 mV=1.49 L=0e+00 fl=1 gap=0.000 | tau=0.03:prog=0.378 cA=15 cV=0.42 mV=0.37 L=0e+00 fl=2 gap=0.009 | tau=0.05:prog=0.242 cA=16 cV=0.21 mV=0.15 L=0e+00 fl=2 gap=0.007 | tau=0.08:prog=0.157 cA=16 cV=0.17 mV=0.09 L=0e+00 fl=2 gap=0.006
+lag base    rand        | tau=None:prog=0.965 cA=16 cV=0.93 mV=0.93 L=0e+00 fl=13 gap=0.000 | tau=0.03:prog=0.458 cA=18 cV=0.40 mV=0.39 L=0e+00 fl=11 gap=0.010 | tau=0.05:prog=0.298 cA=19 cV=0.24 mV=0.21 L=0e+00 fl=10 gap=0.010 | tau=0.08:prog=0.194 cA=19 cV=0.18 mV=0.12 L=0e+00 fl=10 gap=0.009
+[lag 28s]
+resync merged  off=0.0 noise=0.0: max cmd step=0.0016 rad (tick 109) cmdV=0.16 cmdA=16 vviol=0 flips=1
+resync merged  off=0.0 noise=0.0002: max cmd step=0.0017 rad (tick 207) cmdV=0.17 cmdA=17 vviol=0 flips=11
+resync merged  off=0.005 noise=0.0: max cmd step=0.0052 rad (tick 0) cmdV=0.52 cmdA=51 vviol=0 flips=2
+resync merged  off=0.005 noise=0.0002: max cmd step=0.0056 rad (tick 0) cmdV=0.56 cmdA=52 vviol=0 flips=6
+resync merged  off=0.02 noise=0.0: max cmd step=0.0196 rad (tick 0) cmdV=1.96 cmdA=193 vviol=2 flips=0
+resync merged  off=0.02 noise=0.0002: max cmd step=0.0200 rad (tick 0) cmdV=2.00 cmdA=196 vviol=2 flips=0
+resync base    off=0.0 noise=0.0: max cmd step=0.0016 rad (tick 109) cmdV=0.16 cmdA=16 vviol=0 flips=1
+resync base    off=0.0 noise=0.0002: max cmd step=0.0017 rad (tick 207) cmdV=0.17 cmdA=17 vviol=0 flips=11
+resync base    off=0.005 noise=0.0: max cmd step=0.0052 rad (tick 0) cmdV=0.52 cmdA=51 vviol=0 flips=2
+resync base    off=0.005 noise=0.0002: max cmd step=0.0056 rad (tick 0) cmdV=0.56 cmdA=52 vviol=0 flips=6
+resync base    off=0.02 noise=0.0: max cmd step=0.0196 rad (tick 0) cmdV=1.96 cmdA=193 vviol=2 flips=0
+resync base    off=0.02 noise=0.0002: max cmd step=0.0200 rad (tick 0) cmdV=2.00 cmdA=196 vviol=2 flips=0
+[resync 2s]
+noise merged  j6_hold     tau=None n=0.0: cmdA=9 a>25=0 flips=0 j6flips(>1e-4)=0 creep=0.0071 lim=0.0e+00
+noise merged  j6_hold     tau=0.05 n=0.0: cmdA=16 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise merged  j6_hold     tau=0.05 n=0.0001: cmdA=17 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise merged  j6_hold     tau=0.05 n=0.0005: cmdA=37 a>25=71 flips=207 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise merged  j6_hold     tau=None n=0.0005: cmdA=35 a>25=22 flips=94 j6flips(>1e-4)=185 creep=0.0441 lim=6.8e-04
+noise merged  j6_hold_rev tau=None n=0.0: cmdA=9 a>25=0 flips=0 j6flips(>1e-4)=0 creep=0.0071 lim=0.0e+00
+noise merged  j6_hold_rev tau=0.05 n=0.0: cmdA=16 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise merged  j6_hold_rev tau=0.05 n=0.0001: cmdA=15 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise merged  j6_hold_rev tau=0.05 n=0.0005: cmdA=38 a>25=71 flips=209 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise merged  j6_hold_rev tau=None n=0.0005: cmdA=37 a>25=28 flips=94 j6flips(>1e-4)=184 creep=0.0378 lim=5.1e-04
+noise base    j6_hold     tau=None n=0.0: cmdA=9 a>25=0 flips=0 j6flips(>1e-4)=0 creep=0.0555 lim=0.0e+00
+noise base    j6_hold     tau=0.05 n=0.0: cmdA=16 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise base    j6_hold     tau=0.05 n=0.0001: cmdA=17 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise base    j6_hold     tau=0.05 n=0.0005: cmdA=37 a>25=71 flips=207 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise base    j6_hold     tau=None n=0.0005: cmdA=28 a>25=2 flips=76 j6flips(>1e-4)=49 creep=0.0572 lim=0.0e+00
+noise base    j6_hold_rev tau=None n=0.0: cmdA=9 a>25=0 flips=0 j6flips(>1e-4)=0 creep=0.0555 lim=0.0e+00
+noise base    j6_hold_rev tau=0.05 n=0.0: cmdA=16 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise base    j6_hold_rev tau=0.05 n=0.0001: cmdA=15 a>25=0 flips=1 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise base    j6_hold_rev tau=0.05 n=0.0005: cmdA=38 a>25=71 flips=209 j6flips(>1e-4)=0 creep=0.0000 lim=0.0e+00
+noise base    j6_hold_rev tau=None n=0.0005: cmdA=28 a>25=3 flips=76 j6flips(>1e-4)=48 creep=0.0526 lim=0.0e+00
+[noise 7s]

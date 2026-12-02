@@ -1,0 +1,18 @@
+rev merged  ready         x:a20/v0.47/L0e+00/f30 y:a20/v0.42/L0e+00/f30 z:a20/v0.46/L0e+00/f29 rz:a20/v0.50/L0e+00/f30 rx:a20/v0.67/L0e+00/f29
+rev merged  fine_q5_0.02  x:a20/v0.47/L0e+00/f30 y:a20/v1.49/L0e+00/f29 z:a20/v0.46/L0e+00/f29 rz:a20/v1.49/L0e+00/f28 rx:a20/v1.49/L0e+00/f28
+rev merged  q5_0          x:a20/v0.47/L0e+00/f30 y:a20/v1.49/L0e+00/f29 z:a20/v0.46/L0e+00/f29 rz:a20/v1.49/L0e+00/f28 rx:a20/v1.49/L0e+00/f28
+rev merged  boot0         x:a20/v1.49/L0e+00/f29 y:a20/v1.49/L0e+00/f24 z:a20/v1.04/L0e+00/f30 rz:a20/v1.46/L0e+00/f29 rx:a20/v1.49/L0e+00/f21
+rev merged  stretch       x:a20/v0.91/L0e+00/f42 y:a20/v0.84/L0e+00/f29 z:a20/v1.49/L0e+00/f29 rz:a20/v0.31/L0e+00/f30 rx:a20/v0.78/L0e+00/f29
+rev merged  shoulder      x:a20/v0.31/L0e+00/f29 y:a20/v1.49/L0e+00/f25 z:a20/v0.59/L0e+00/f30 rz:a20/v1.49/L0e+00/f29 rx:a20/v1.49/L0e+00/f27
+rev merged  j6lim         x:a20/v0.47/L0e+00/f30 y:a20/v0.42/L0e+00/f30 z:a20/v0.46/L0e+00/f29 rz:a20/v0.50/L0e+00/f30 rx:a20/v0.67/L0e+00/f29
+rev base    ready         x:a20/v0.47/L0e+00/f30 y:a20/v0.42/L0e+00/f30 z:a20/v0.46/L0e+00/f29 rz:a20/v0.50/L0e+00/f30 rx:a20/v0.67/L0e+00/f29
+rev base    fine_q5_0.02  x:a20/v0.47/L0e+00/f30 y:a20/v1.49/L0e+00/f29 z:a20/v0.46/L0e+00/f29 rz:a20/v1.49/L0e+00/f28 rx:a20/v1.49/L0e+00/f28
+rev base    q5_0          x:a20/v0.47/L0e+00/f30 y:a20/v1.49/L0e+00/f29 z:a20/v0.46/L0e+00/f29 rz:a20/v1.49/L0e+00/f28 rx:a20/v1.49/L0e+00/f28
+rev base    boot0         x:a20/v1.49/L0e+00/f29 y:a20/v1.46/L0e+00/f30 z:a20/v0.62/L0e+00/f30 rz:a20/v1.46/L0e+00/f29 rx:a20/v1.49/L0e+00/f27
+rev base    stretch       x:a20/v1.41/L0e+00/f30 y:a20/v0.84/L0e+00/f29 z:a20/v1.49/L0e+00/f29 rz:a20/v0.31/L0e+00/f30 rx:a20/v0.75/L0e+00/f29
+rev base    shoulder      x:a20/v0.31/L0e+00/f29 y:a20/v1.49/L0e+00/f29 z:a20/v0.59/L0e+00/f30 rz:a20/v1.49/L0e+00/f29 rx:a20/v1.49/L0e+00/f27
+rev base    j6lim         x:a20/v0.47/L0e+00/f30 y:a20/v0.42/L0e+00/f30 z:a20/v0.46/L0e+00/f29 rz:a20/v0.50/L0e+00/f30 rx:a20/v0.67/L0e+00/f29
+[reversal 14s]
+steps merged  vmax=1.493 vviol=0 amax=30.26 a_gt25=1 a_gt50=0 lim_exc=0 flips=29 worst_acc(pose,tick)=(8, 1965)
+steps base    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=30 worst_acc(pose,tick)=(0, 1630)
+[steps 34s]

@@ -1,0 +1,2 @@
+{"u_pin0":0.9,"u_pin1":1.1} traps among the listed cases: 43
+{"u_pin0":0.9,"u_pin1":1.1} {"j6": 0.0719, "big_yaw": 0.888, "joint_limit_roll": 0.851}

@@ -1,0 +1,126 @@
+--- cands/qp_dik/solver.py	2026-11-30 18:56:35.713152921 -0600
++++ hybrid/boot/solver.py	2026-12-01 17:21:01.363996469 -0600
+@@ -220,6 +220,22 @@
+                  u_pow=0.0,           # beyond u1 the multiplier keeps falling as (u1/u)^u_pow
+                  neo=False,           # sigma_min velocity damper (NEO-style), experiment only
+                  neo_si=0.03, neo_ss=0.005, neo_xi=0.5,
++                 # --- graft #7 boot-corner unfold (see _unfold_terms) ---
++                 boot_unfold=True,    # posture cost pulling J2/J3 off their stowed limits when stalled there
++                 bu_band=0.5,         # rad, corner proximity band below J2 upper / above J3 lower limit
++                 bu_s_on=0.5,         # stall when min commanded-group slack scale (prev tick) <= this
++                 bu_s_w=0.3,          # ... fades out linearly-smooth up to bu_s_on + bu_s_w
++                 bu_w=0.1,            # posture weight (x level) on qd2/qd3
++                 bu_v=0.6,            # rad/s cap of the preferred unfold rate (well below vmax)
++                 bu_k=3.0,            # 1/s unfold gain toward the target offset
++                 bu_off2=0.8,         # rad, J2 unfold target below its upper limit
++                 bu_off3=0.8,         # rad, J3 unfold target above its lower limit
++                 bu_cmin=-0.2,        # per-joint along-command cosine where the pull starts ...
++                 bu_cw=0.3,           # ... and is full at bu_cmin + bu_cw
++                 bu_rise=0.1,         # s, level rise time
++                 bu_fall=0.5,         # s, level fall time
++                 bu_relax=3.0,        # unwanted-ratio relaxation in the corner: u_eff = u / (1 + bu_relax*level)
++                 bu_ang=0.5,          # share of the angular slack in the stall signal (0: translation stall only)
+                  ):
+         self.kin, self.dt = kin, dt
+         self.fk = _FastKin(kin)
+@@ -240,6 +256,10 @@
+         self.q5_on, self.q5_w = q5_on, q5_w
+         self.adapt, self.u0, self.u1, self.rho_lo, self.u_pow = adapt, u0, u1, rho_lo, u_pow
+         self.neo, self.neo_si, self.neo_ss, self.neo_xi = neo, neo_si, neo_ss, neo_xi
++        self.boot_unfold, self.bu_band, self.bu_s_on, self.bu_s_w = boot_unfold, bu_band, bu_s_on, bu_s_w
++        self.bu_w, self.bu_v, self.bu_k, self.bu_off2, self.bu_off3 = bu_w, bu_v, bu_k, bu_off2, bu_off3
++        self.bu_cmin, self.bu_cw, self.bu_rise, self.bu_fall = bu_cmin, bu_cw, bu_rise, bu_fall
++        self.bu_relax, self.bu_ang = bu_relax, bu_ang
+         self.n0 = np.array([0, 0, 0, 1, 0, -1], float) / math.sqrt(2.0)
+         self.C = np.vstack([np.eye(8), -np.eye(8)])
+         self.reset(np.zeros(6))
+@@ -252,6 +272,7 @@
+         self.qd_prev = np.zeros(6)
+         self.sw_dir = 0.0
+         self.elbow_side = 1.0 if q0[2] > self.elbow_q3 else -1.0
++        self.bu_lvl, self.bu_sprev = 0.0, 1.0      # graft #7 state
+         self.info = {}
+ 
+     # ------------------------------------------------------------------
+@@ -354,6 +375,41 @@
+         return rows, rhs
+ 
+     # ------------------------------------------------------------------
++    def _unfold_terms(self, q, J, v, released):
++        """Graft #7, boot-corner unfold. Returns (hdiag[6], gadd[6], level) for a low-weight posture
++        cost  0.5 w_j (qd_j - r_j)^2  on J2/J3 that pulls them off the stowed corner limits (J2 upper,
++        J3 lower) while the stick is active and the previous tick's QP had to slow the command down
++        (min commanded-group slack scale small). Each joint's pull is scaled by how well its unfold
++        direction agrees with the command (first-order along-cosine), so it never fights the stick
++        outright. The level is rate-limited (rise bu_rise, fall bu_fall) to avoid on/off chatter."""
++        if released:
++            self.bu_lvl = 0.0
++            return None
++        b = self.bu_band
++        c2 = 1.0 - _smooth((self.hi[1] - q[1]) / b)
++        c3 = 1.0 - _smooth((q[2] - self.lo[2]) / b)
++        stall = 1.0 - _smooth((self.bu_sprev - self.bu_s_on) / max(self.bu_s_w, 1e-9))
++        tgt = max(c2, c3) * stall
++        rate = self.dt / (self.bu_rise if tgt > self.bu_lvl else self.bu_fall)
++        self.bu_lvl += max(-rate, min(rate, tgt - self.bu_lvl))
++        if self.bu_lvl <= 1e-6:
++            return None
++        wv = self.Wm * v
++        nv = math.sqrt(float(wv @ wv))
++        hd, gd = np.zeros(6), np.zeros(6)
++        for j, cj, r in ((1, c2, max(-self.bu_v, min(0.0, self.bu_k * ((self.hi[1] - self.bu_off2) - q[1])))),
++                         (2, c3, min(self.bu_v, max(0.0, self.bu_k * ((self.lo[2] + self.bu_off3) - q[2]))))):
++            if cj <= 0.0 or r == 0.0:
++                continue
++            col = self.Wm * J[:, j] * math.copysign(1.0, r)
++            cos = float(col @ wv) / max(nv * math.sqrt(float(col @ col)), 1e-12)
++            fa = _smooth((cos - self.bu_cmin) / max(self.bu_cw, 1e-9))
++            w = self.bu_w * self.bu_lvl * fa
++            hd[j] += w
++            gd[j] -= w * r
++        return hd, gd, self.bu_lvl
++
++    # ------------------------------------------------------------------
+     @staticmethod
+     def _unwanted_ratio(a, wl, wa):
+         """|motion in directions the stick did not ask for| / |progress along what it asked|.
+@@ -428,6 +484,13 @@
+                 C = np.vstack([C] + rows)
+                 d = np.concatenate([d, rhs])
+         nl, na = float(wl @ wl), float(wa @ wa)
++        bu_lvl = 0.0
++        if self.boot_unfold:                      # [graft #7 hook 1/3] boot-corner posture cost
++            bu = self._unfold_terms(q, J, v, released)
++            if bu is not None:
++                H[np.arange(6), np.arange(6)] += bu[0]
++                g[:6] += bu[1]
++                bu_lvl = bu[2]
+ 
+         def solve(scale):
+             Hs, gs = H.copy(), g.copy()
+@@ -446,6 +509,7 @@
+         u = 0.0
+         if self.adapt and not released:
+             u = self._unwanted_ratio(Wp * (J @ x[:6] - fb), wl, wa)
++            u /= 1.0 + self.bu_relax * bu_lvl     # [graft #7 hook 2/3] permissive (SNS-like) in the boot corner
+             if u > self.u0:
+                 f = self.rho_lo + (1.0 - self.rho_lo) * (1.0 - _smooth((u - self.u0) / (self.u1 - self.u0)))
+                 if u > self.u1:          # keep shrinking: mostly-sideways motion should all but stop
+@@ -453,6 +517,8 @@
+                 x, act = solve(f)
+         qd = x[:6]
+         s_l, s_a = float(x[6]), float(x[7])
++        # [graft #7 hook 3/3] stall signal for the next tick: min slack scale (s_a weighted by bu_ang)
++        self.bu_sprev = min(s_l if nl > 1e-12 else 1.0, 1.0 - self.bu_ang * (1.0 - s_a) if na > 1e-12 else 1.0)
+         qn = np.clip(q + qd * dt, self.kin.lower, self.kin.upper)
+         self.qd_prev = (qn - q) / dt
+         if not released:
+@@ -462,7 +528,7 @@
+             adv = sv + self.beta_ref * (J @ qd - sv - fb)
+             self.p_ref = self.p_ref + adv[:3] * dt
+             self.R_ref = _rot_exp(adv[3:] * dt) @ self.R_ref
+-        self.info = dict(u=u, s_l=s_l, s_a=s_a, smin=float(S[-1]), gate=gate, need=need, r_sw=r_sw, act=act)
++        self.info = dict(u=u, s_l=s_l, s_a=s_a, smin=float(S[-1]), gate=gate, need=need, r_sw=r_sw, act=act, boot=bu_lvl)
+         return qn
+ 
+ 

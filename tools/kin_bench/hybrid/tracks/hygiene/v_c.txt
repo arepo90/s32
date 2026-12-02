@@ -1,0 +1,1 @@
+{"u_pin0":0.55,"u_pin1":0.65,"pin_r0":0.4,"pin_r1":0.55} {"j6": 0.0009, "boot_yaw": [0.0775, 0.608], "joint_limit_roll": 0.778, "random_joystick": 0.759, "random_joystick_fast": 0.848, "random_holdout": 0.885, "random_holdout_boot": 0.5}

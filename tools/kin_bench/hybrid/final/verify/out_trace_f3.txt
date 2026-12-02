@@ -1,0 +1,6 @@
+t= 0.50 active q=[1.317, -0.413, 2.383, -1.231, -0.005, 0.521] win along=0.00017 off=0.00016 cmd=0.00063 gate=1 r_sw=2.27e-05 need=1.92 s_l=1 s_a=0.519 u=0.928 sh=0 boot=0 fstop=1 pin=[]
+t= 1.00 active q=[1.317, -0.413, 2.382, -1.231, -0.005, 0.521] win along=0.00017 off=0.00016 cmd=0.00063 gate=1 r_sw=2.27e-05 need=1.7 s_l=1 s_a=0.519 u=0.93 sh=0 boot=0 fstop=1 pin=[]
+t= 1.50 active q=[1.318, -0.412, 2.381, -1.231, -0.006, 0.521] win along=0.00017 off=0.00016 cmd=0.00063 gate=1 r_sw=2.27e-05 need=1.53 s_l=1 s_a=0.519 u=0.931 sh=0 boot=0 fstop=1 pin=[]
+t= 2.00 idle   q=[1.318, -0.412, 2.381, -1.231, -0.006, 0.521] win along=0.00000 off=0.00000 cmd=0.00000  fstop=1 pin=[]
+total tool motion world-ish (base frame) dp[m]= [0.0001, 0.0003, 0.0002] drot[rad]= [0.0021, 0.001, -0.0002]
+dq total = [0.001, 0.002, -0.003, 0.0, -0.002, -0.0]

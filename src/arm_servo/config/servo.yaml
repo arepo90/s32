@@ -7,7 +7,7 @@ servo_node:
 
     # Differential-kinematics solver: a module in arm_servo/solvers/
     # (run `ros2 run arm_servo servo_node --ros-args -p solver:=nope` to list them).
-    solver: qp_dik
+    solver: qp_hybrid              # qp_dik = the un-grafted core (more creep, no stops at limits)
     solver_params: '{}'            # JSON kwargs passed to the solver's make_solver()
 
     publish_rate: 100.0            # Hz: solver + /joint_states rate

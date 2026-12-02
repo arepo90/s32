@@ -1,0 +1,330 @@
+--- cands/qp_dik/solver.py	2026-11-30 18:56:35.713152921 -0600
++++ hybrid/hygiene/solver.py	2026-12-01 17:07:27.585598756 -0600
+@@ -220,6 +220,26 @@
+                  u_pow=0.0,           # beyond u1 the multiplier keeps falling as (u1/u)^u_pow
+                  neo=False,           # sigma_min velocity damper (NEO-style), experiment only
+                  neo_si=0.03, neo_ss=0.005, neo_xi=0.5,
++                 # --- [hygiene track] graft #2: stop, don't creep, at a pinned joint ---------
++                 stop_creep=True,     # a pinned joint that makes the command infeasible -> stop, don't creep
++                 stop_generic=False,  # also stop beyond u_stop0 with no joint pinned (costs chatter/shoulder)
++                 u_stop0=1.0,         # generic: unwanted/along ratio where the stop ramp starts
++                 u_stop1=2.0,         # ... and is complete
++                 rho_stop=1e-3,       # residual rho multiplier once fully stopped
++                 u_pin0=0.5,          # tighter ramp start while a joint is pinned at a position limit
++                 u_pin1=0.65,         # ... and its end
++                 pin_tol=0.02,        # rad: a joint this close to its limit, with that bound active, is pinned
++                 pin_r0=0.30,         # pinned joint 'responsible' when the unwanted/along ratio it causes (u - u_free)
++                 pin_r1=0.45,         #   exceeds pin_r0 (fully at pin_r1)
++                 pin_sig=0.01,        # weighted singular value below which a direction counts as lost
++                 pin_joints=(0, 1, 2, 3, 4, 5),  # joints whose position limit can trigger the stop
++                 pin_probe=True,      # responsibility = u - u(pinned bounds freed) (one extra QP); else reach loss
++                 # --- [hygiene track] graft #8: input hygiene ---------------------------------
++                 hygiene=True,        # non-finite/absurd twist = release; ramp an out-of-range q back in
++                 twist_max=50.0,      # |twist component| above this (m/s, rad/s) is treated as invalid
++                 a_oor=8.0,           # rad/s^2 accel/decel of the out-of-range recovery ramp
++                 v_oor=1.0,           # rad/s cap of the out-of-range recovery speed
++                 oor_margin=0.005,    # rad, recovery target sits this far inside the URDF limit
+                  ):
+         self.kin, self.dt = kin, dt
+         self.fk = _FastKin(kin)
+@@ -240,19 +260,33 @@
+         self.q5_on, self.q5_w = q5_on, q5_w
+         self.adapt, self.u0, self.u1, self.rho_lo, self.u_pow = adapt, u0, u1, rho_lo, u_pow
+         self.neo, self.neo_si, self.neo_ss, self.neo_xi = neo, neo_si, neo_ss, neo_xi
++        # [hygiene track]
++        self.stop_creep, self.u_stop0, self.u_stop1, self.rho_stop = stop_creep, u_stop0, u_stop1, rho_stop
++        self.u_pin0, self.u_pin1, self.pin_tol = u_pin0, u_pin1, pin_tol
++        self.stop_generic, self.pin_r0, self.pin_r1, self.pin_sig = stop_generic, pin_r0, pin_r1, pin_sig
++        self.pin_joints = tuple(int(i) for i in pin_joints)
++        self.pin_probe = pin_probe
++        self.hygiene, self.twist_max = hygiene, twist_max
++        self.a_oor, self.v_oor, self.oor_margin = a_oor, v_oor, oor_margin
+         self.n0 = np.array([0, 0, 0, 1, 0, -1], float) / math.sqrt(2.0)
+         self.C = np.vstack([np.eye(8), -np.eye(8)])
+         self.reset(np.zeros(6))
+ 
+     # ------------------------------------------------------------------
+     def reset(self, q0):
+-        q0 = np.asarray(q0, float)
++        q0 = np.asarray(q0, float).reshape(6)
++        if self.hygiene and not np.all(np.isfinite(q0)):     # [hygiene] never latch a NaN pose
++            q0 = np.where(np.isfinite(q0), q0, 0.0)
++            q0 = np.clip(q0, self.kin.lower, self.kin.upper)
+         R, pe, _, _ = self.fk.frames(q0)
+         self.p_ref, self.R_ref = pe.copy(), R.copy()
+         self.qd_prev = np.zeros(6)
+         self.sw_dir = 0.0
+         self.elbow_side = 1.0 if q0[2] > self.elbow_q3 else -1.0
+-        self.info = {}
++        # [hygiene] diagnostics live in self.diag (fixed-size dict, overwritten every tick);
++        # self.info is the public method info(). Do NOT assign self.info = ... anywhere.
++        self.diag = {}
++        self.q_last = q0.copy()
+ 
+     # ------------------------------------------------------------------
+     def _vlim(self, d, a):
+@@ -280,12 +314,41 @@
+             v = min(max(self.qd_prev[i], lb[i]), ub[i])
+             lb2[i] = ub2[i] = v
+         # hard guard: never step past a URDF limit
++        if self.hygiene:                                   # [hygiene] hook: ramp an out-of-range q back in
++            return self._oor_guard(q, lb2, ub2)
+         lb2 = np.maximum(lb2, (self.kin.lower - q) / dt)
+         ub2 = np.minimum(ub2, (self.kin.upper - q) / dt)
+         lb2 = np.minimum(lb2, ub2)
+         return lb2, ub2
+ 
+     # ------------------------------------------------------------------
++    # [hygiene track] graft #8: out-of-range input q
++    # ------------------------------------------------------------------
++    def _oor_guard(self, q, lb2, ub2):
++        """Hard URDF guard that tolerates an input q outside the limits (resync, bad q0).
++
++        Inside the limits it is the original guard (limit - q)/dt. A joint outside is never
++        moved further out, and is driven back in on a braking profile (accel a_oor, speed
++        <= v_oor) toward a target oor_margin inside the limit: never clipped in one tick."""
++        dt, lo_h, hi_h = self.dt, self.kin.lower, self.kin.upper
++        lb_in, ub_in = lb2, ub2                           # velocity/damper/accel box (already <= 0 outward)
++        lb2 = np.maximum(lb2, (lo_h - q) / dt)
++        ub2 = np.minimum(ub2, (hi_h - q) / dt)
++        for i in np.where((q > hi_h + 1e-9) | (q < lo_h - 1e-9))[0]:
++            sg = 1.0 if q[i] > hi_h[i] else -1.0          # +1: above upper, must move down
++            d = (q[i] - (hi_h[i] - self.oor_margin)) if sg > 0 else ((lo_h[i] + self.oor_margin) - q[i])
++            v_in = min(self.v_oor, self._vlim(d, self.a_oor),
++                       max(0.0, -sg * self.qd_prev[i]) + self.a_oor * dt)
++            if sg > 0:                                    # replaces the one-tick snap (hi - q)/dt
++                ub2[i] = min(ub_in[i], 0.0, -v_in)
++                lb2[i] = lb_in[i]
++            else:
++                lb2[i] = max(lb_in[i], 0.0, v_in)
++                ub2[i] = ub_in[i]
++        lb2 = np.minimum(lb2, ub2)
++        return lb2, ub2
++
++    # ------------------------------------------------------------------
+     def _swing_pref(self, q, z, pj, pe, J, xd):
+         """Gated preferred J4/J6 counter-rotation rate r (qd4 = r, qd6 = -r) that turns
+         the J5 axis toward the wrist angular velocity the (near-)straight wrist cannot make."""
+@@ -375,6 +438,11 @@
+         q = np.asarray(q, float).reshape(6)
+         v = np.asarray(twist, float).reshape(6)
+         dt = self.dt
++        bad_tw = False
++        self._fstop, self._pin, self._resp = 1.0, [], 0.0   # [hygiene] per-tick graft-#2 state (info())
++        self._qdp_in = self.qd_prev.copy()                  # [hygiene] rate memory at tick start (info())
++        if self.hygiene:                                   # [hygiene] hook: sanitize inputs
++            q, v, bad_tw = self._sanitize(q, v)
+         R, pe, z, pj = self.fk.frames(q)
+         J = self.fk.jac(pe, z, pj)
+         released = not bool(np.any(np.abs(v) > 1e-9))
+@@ -450,10 +518,16 @@
+                 f = self.rho_lo + (1.0 - self.rho_lo) * (1.0 - _smooth((u - self.u0) / (self.u1 - self.u0)))
+                 if u > self.u1:          # keep shrinking: mostly-sideways motion should all but stop
+                     f *= (self.u1 / u) ** self.u_pow
++                if self.stop_creep:      # [hygiene] hook, graft #2: infeasible -> stop, don't creep
++                    f *= self._stop_factor(u, x, lb, ub, q, JW, wl, wa,
++                                           (H, g, C, d, nl, na, lambda xx: self._unwanted_ratio(Wp * (J @ xx[:6] - fb), wl, wa)))
+                 x, act = solve(f)
+         qd = x[:6]
+         s_l, s_a = float(x[6]), float(x[7])
+-        qn = np.clip(q + qd * dt, self.kin.lower, self.kin.upper)
++        if self.hygiene:   # [hygiene] hook: an out-of-range q is ramped in by _oor_guard, never snapped
++            qn = np.clip(q + qd * dt, np.minimum(self.kin.lower, q), np.maximum(self.kin.upper, q))
++        else:
++            qn = np.clip(q + qd * dt, self.kin.lower, self.kin.upper)
+         self.qd_prev = (qn - q) / dt
+         if not released:
+             # reference advances by the scaled command plus beta x the deliberate residual the
+@@ -462,9 +536,191 @@
+             adv = sv + self.beta_ref * (J @ qd - sv - fb)
+             self.p_ref = self.p_ref + adv[:3] * dt
+             self.R_ref = _rot_exp(adv[3:] * dt) @ self.R_ref
+-        self.info = dict(u=u, s_l=s_l, s_a=s_a, smin=float(S[-1]), gate=gate, need=need, r_sw=r_sw, act=act)
++        # [hygiene] hook: fixed-size diagnostics, overwritten every tick (read via info())
++        self.diag = dict(u=u, s_l=s_l, s_a=s_a, smin=float(S[-1]), gate=gate, need=need, r_sw=r_sw, act=act,
++                         q=q, qd=qd, lb=lb, ub=ub, released=released, bad_twist=bad_tw)
++        if self.hygiene:
++            self._guard_state(qn, pe, R)
+         return qn
+ 
++    # ------------------------------------------------------------------
++    # [hygiene track] graft #2 + #8 helpers (new methods only)
++    # ------------------------------------------------------------------
++    def _pinned(self, x, lb, ub, q):
++        """Joints whose position bound is active in the first solve while sitting at the limit."""
++        pin = []
++        for i in self.pin_joints:
++            if x[i] >= ub[i] - 1e-6 and self.hi[i] - q[i] < self.pin_tol:
++                pin.append((i, 1))
++            elif x[i] <= lb[i] + 1e-6 and q[i] - self.lo[i] < self.pin_tol:
++                pin.append((i, -1))
++        return pin
++
++    def _reach_loss(self, JWc, t):
++        """|part of t outside the (numerically) reachable span of the columns JWc| / |t|."""
++        Uc, Sc, _ = np.linalg.svd(JWc, full_matrices=False)
++        Uk = Uc[:, Sc > self.pin_sig]
++        return float(np.linalg.norm(t - Uk @ (Uk.T @ t))) / max(float(np.linalg.norm(t)), 1e-12)
++
++    def _free_probe(self, pin, lb, ub, qp):
++        """u of the first (scale 1) solve with the pinned joints' position bounds opened to
++        the velocity box: the unwanted motion that would remain WITHOUT the pin."""
++        H, g, C, d, nl, na, ufun = qp
++        Hs, gs = H.copy(), g.copy()
++        cl, ca = self.rho_l * nl + 1e-9, self.rho_a * na + 1e-9
++        Hs[6, 6] += cl
++        gs[6] -= cl
++        Hs[7, 7] += ca
++        gs[7] -= ca
++        d = d.copy()
++        for i, sg in pin:
++            if sg > 0:
++                d[8 + i] = -max(ub[i], self.vmax[i])
++            else:
++                d[i] = min(lb[i], -self.vmax[i])
++        x, _, ok = solve_qp(Hs, gs, C, d)
++        if not ok or not np.all(np.isfinite(x)):
++            return None
++        return ufun(x)
++
++    def _stop_factor(self, u, x, lb, ub, q, JW, wl, wa, qp=None):
++        """rho multiplier for graft #2: 1 = keep the base behaviour, -> rho_stop = stop (C1 ramps).
++
++        Pinned (a joint sits on its position limit with that bound active) AND responsible
++        (pin_probe: the unwanted/along ratio the pin causes, u - u_free, exceeds pin_r0..pin_r1,
++        where u_free re-solves with the pinned bounds opened; else: freeing it would put the
++        command back in reach, reach-loss difference > pin_r0..pin_r1) AND unwanted/along >
++        u_pin0..u_pin1: the residual is structural, so the slow-down reward vanishes and the
++        QP stands still instead of creeping sideways. Responsibility keeps lost-rank cases
++        whose sideways motion is NOT caused by the pin (boot corner, singular wrist) on the base
++        behaviour. stop_generic adds a u_stop0..u_stop1 ramp with nothing pinned."""
++        self._pin = self._pinned(x, lb, ub, q)
++        f = 1.0
++        if self._pin:
++            g_u = _smooth((u - self.u_pin0) / max(self.u_pin1 - self.u_pin0, 1e-9))
++            if g_u > 0.0:
++                if self.pin_probe and qp is not None:
++                    uf = self._free_probe(self._pin, lb, ub, qp)
++                    resp = 0.0 if uf is None else u - uf
++                else:
++                    t = np.concatenate([wl, wa])
++                    free = [i for i in range(6) if all(i != j for j, _ in self._pin)]
++                    resp = self._reach_loss(JW[:, free], t) - self._reach_loss(JW, t)
++                self._resp = resp
++                g = _smooth((resp - self.pin_r0) / max(self.pin_r1 - self.pin_r0, 1e-9)) * g_u
++                f = 1.0 - (1.0 - self.rho_stop) * g
++        if self.stop_generic:
++            f = min(f, 1.0 - (1.0 - self.rho_stop) * _smooth((u - self.u_stop0) / max(self.u_stop1 - self.u_stop0, 1e-9)))
++        self._fstop = f
++        return f
++
++    def _sanitize(self, q, v):
++        """Returns (q, v, bad_twist). A non-finite or absurd twist is a release (zero twist):
++        the solver brakes within its acceleration box. A non-finite q cannot be servoed: the
++        solver continues from its own last output (open loop, that IS the commanded pose) as a
++        release, so it brakes instead of freezing in one tick."""
++        bad = self._bad_q = not bool(np.all(np.isfinite(q)))
++        if bad:
++            q = self.q_last.copy()
++        if bad or not np.all(np.isfinite(v)) or float(np.max(np.abs(v))) > self.twist_max:
++            v = np.zeros(6)
++            bad = True
++        return q, v, bad
++
++    def _guard_state(self, qn, pe, R):
++        """Never let a bad tick poison the internal state (reference, rate memory, last q)."""
++        if not (np.all(np.isfinite(self.p_ref)) and np.all(np.isfinite(self.R_ref))):
++            self.p_ref, self.R_ref = pe.copy(), R.copy()
++        if not np.all(np.isfinite(self.qd_prev)):
++            self.qd_prev = np.zeros(6)
++        if np.all(np.isfinite(qn)):
++            self.q_last = qn.copy()
++
++    _KIND_RANK = {'out of range': 0, 'position': 1, 'elbow': 2, 'velocity': 4, 'accel': 5, 'guard': 1}
++
++    def _bound_kind(self, i, side, q, qdp):
++        """Which of the stacked bounds set this (joint, side) limit. Recomputed lazily for info()."""
++        lo_h, hi_h, dt = self.kin.lower, self.kin.upper, self.dt
++        if (side > 0 and q[i] < lo_h[i] - 1e-9) or (side < 0 and q[i] > hi_h[i] + 1e-9):
++            return 'out of range'
++        cand = [('velocity', self.vmax[i]),
++                ('position', self._vlim((self.hi[i] - q[i]) if side > 0 else (q[i] - self.lo[i]), self.a_lim)),
++                ('guard', ((hi_h[i] - q[i]) if side > 0 else (q[i] - lo_h[i])) / dt),
++                ('accel', side * qdp[i] + self.amax * dt)]
++        if i == 2 and ((side > 0) == (self.elbow_side < 0)):
++            dd = (self.elbow_q3 - self.elbow_margin - q[2]) if side > 0 else (q[2] - self.elbow_q3 - self.elbow_margin)
++            cand.append(('elbow', self._vlim(dd, self.a_elb)))
++        return min(cand, key=lambda c: c[1])[0]
++
++    def info(self):
++        """Cheap status for the node's status topic (computed on demand from the last tick).
++
++        keys: s_lin, s_ang, unwanted_ratio, swing_gate (0..1) / swing_on, sigma_min,
++              active_bounds [{joint (1-based), bound '+'/'-', kind}], active_ids ['J6+:position'],
++              stopped_infeasible (graft #2 fired), bad_twist, limiting (human-readable)."""
++        d = self.diag
++        out = dict(s_lin=float(d.get('s_l', 1.0)), s_ang=float(d.get('s_a', 1.0)),
++                   unwanted_ratio=float(d.get('u', 0.0)), swing_gate=float(d.get('gate', 0.0)),
++                   swing_on=bool(d.get('gate', 0.0) > 0.0), sigma_min=float(d.get('smin', float('nan'))),
++                   released=bool(d.get('released', True)), bad_twist=bool(d.get('bad_twist', False)),
++                   active_bounds=[], active_ids=[], stopped_infeasible=False, limiting='idle')
++        out['bad_q'] = bool(getattr(self, '_bad_q', False))
++        if 'qd' not in d:
++            return out
++        q, qd, lb, ub = d['q'], d['qd'], d['lb'], d['ub']
++        qdp = getattr(self, '_qdp_in', np.zeros(6))
++        act = []
++        for i in range(6):
++            for side, hit in ((1, qd[i] >= ub[i] - 1e-6 and ub[i] < self.vmax[i] - 1e-6 or qd[i] >= self.vmax[i] - 1e-6),
++                              (-1, qd[i] <= lb[i] + 1e-6 and lb[i] > -self.vmax[i] + 1e-6 or qd[i] <= -self.vmax[i] + 1e-6)):
++                if hit:
++                    k = self._bound_kind(i, side, q, qdp)
++                    act.append(dict(joint=i + 1, bound='+' if side > 0 else '-', kind=k))
++        out['active_bounds'] = act
++        out['active_ids'] = [f"J{a['joint']}{a['bound']}:{a['kind']}" for a in act]
++        out['stopped_infeasible'] = bool(getattr(self, '_fstop', 1.0) < 0.5 and not out['released'])
++        out['pinned'] = [f"J{i + 1}{'+' if sg > 0 else '-'}" for i, sg in getattr(self, '_pin', [])]
++        out['pin_responsibility'] = float(getattr(self, '_resp', 0.0))
++        out['limiting'] = self._limiting(out, q, act)
++        return out
++
++    def _limiting(self, out, q, act):
++        if out['bad_q']:
++            return 'invalid joint state: braking from last command'
++        if out['bad_twist']:
++            return 'invalid twist: treated as release'
++        for j in range(6):
++            if q[j] > self.kin.upper[j] + 1e-9 or q[j] < self.kin.lower[j] - 1e-9:
++                return f"J{j + 1} outside {'+' if q[j] > self.kin.upper[j] else '-'}limit: recovering"
++        if out['released']:
++            return 'braking' if float(np.max(np.abs(self.diag['qd']))) > 1e-3 else 'idle'
++        slowed = min(out['s_lin'], out['s_ang']) < 0.98
++        if not (slowed or out['stopped_infeasible'] or out['swing_on']):
++            return 'ok'
++        pre = 'blocked: ' if out['stopped_infeasible'] else ('slowed: ' if slowed else '')
++        pos = [a for a in act if a['kind'] in ('position', 'guard', 'elbow')]
++        if pos:
++            a = min(pos, key=lambda a: self._KIND_RANK[a['kind']])
++            if a['kind'] == 'elbow':
++                return pre + 'elbow stretched'
++            j = a['joint'] - 1
++            near = (self.kin.upper[j] - q[j]) if a['bound'] == '+' else (q[j] - self.kin.lower[j])
++            return pre + f"J{a['joint']} {'at' if near < 0.02 else 'near'} {a['bound']}limit"
++        if out['swing_on']:
++            return pre + 'wrist straight: reconfiguring'
++        if abs(math.sin(q[4])) < 0.1:
++            return pre + 'wrist straight'
++        if abs(q[2] - self.elbow_q3) < 0.15:
++            return pre + 'elbow stretched'
++        _, _, z, pj = self.fk.frames(q)
++        wc = pj[4] - pj[0]
++        if np.linalg.norm(wc - (wc @ z[0]) * z[0]) < 0.05:
++            return pre + 'shoulder singularity'
++        sp = [a for a in act if a['kind'] in ('velocity', 'accel')]
++        if sp:
++            return pre + f"J{sp[0]['joint']} {'speed' if sp[0]['kind'] == 'velocity' else 'accel'} limit"
++        return pre + 'near singular'
++
+ 
+ def make_solver(kin, dt, **params):
+     return QPServo(kin, dt, **params)

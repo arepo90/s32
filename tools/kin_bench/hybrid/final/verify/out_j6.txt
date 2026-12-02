@@ -1,0 +1,6 @@
+merged hold 10 s                                  creep after J6 stop = 7.3 mm
+merged 4 s + 6 x (1 s push, 0.7 s release)        creep after J6 stop = 7.3 mm
+merged 4 s + 12 x (0.5 s push, 0.7 s release)     creep after J6 stop = 7.4 mm
+base   hold 10 s                                  creep after J6 stop = 122.6 mm
+base   4 s + 6 x (1 s push, 0.7 s release)        creep after J6 stop = 122.7 mm
+base   4 s + 12 x (0.5 s push, 0.7 s release)     creep after J6 stop = 122.9 mm

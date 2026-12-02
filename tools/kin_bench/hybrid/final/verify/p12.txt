@@ -1,0 +1,1 @@
+SUMMARY n=80  qdd>30: merged 0 noX 0 base 0 | max merged 20 noX 20 base 20 | prog merged 0.795 noX 0.795 base 0.788

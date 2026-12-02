@@ -1,0 +1,123 @@
+determinism merged  rerun max|d|=0  reused-after-reset max|d|=0
+determinism base    rerun max|d|=0  reused-after-reset max|d|=0
+[determinism 5s]
+huge merged  ready  v49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=2 argmax_a=0
+huge merged  ready  w49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=1 argmax_a=1
+huge merged  ready  v1e3                   vmax=0 vviol=0 amax=0 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge merged  ready  mix_1e3_after_motion   vmax=1.149 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=3 argmax_a=0
+huge merged  ready  inf                    vmax=1.149 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=3 argmax_a=0
+huge merged  ready  nan_alt                vmax=0.2 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge merged  ready  tiny1e-8               vmax=3.062e-08 vviol=0 amax=3.331e-11 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge merged  ready  denorm                 vmax=9.886e-301 vviol=0 amax=8.289e-313 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=75
+huge merged  q5_0   v49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=7 argmax_a=8
+huge merged  q5_0   w49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=1 argmax_a=2
+huge merged  q5_0   v1e3                   vmax=0 vviol=0 amax=0 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge merged  q5_0   mix_1e3_after_motion   vmax=1.15 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=3 argmax_a=0
+huge merged  q5_0   inf                    vmax=1.15 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=3 argmax_a=0
+huge merged  q5_0   nan_alt                vmax=0.2 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge merged  q5_0   tiny1e-8               vmax=3.062e-08 vviol=0 amax=3.567e-11 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge merged  q5_0   denorm                 vmax=7.767e-301 vviol=0 amax=8.289e-313 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=95
+huge base    ready  v49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=2 argmax_a=0
+huge base    ready  w49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=1 argmax_a=1
+huge base    ready  v1e3                   vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=13 argmax_a=7
+huge base    ready  mix_1e3_after_motion   vmax=1.249 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=3 argmax_a=0
+huge base    ready  inf                    vmax=0.59 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=1 argmax_a=0
+huge base    ready  nan_alt                vmax=0.2 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge base    ready  tiny1e-8               vmax=3.062e-08 vviol=0 amax=3.331e-11 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge base    ready  denorm                 vmax=9.886e-301 vviol=0 amax=8.289e-313 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=75
+huge base    q5_0   v49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=10 argmax_a=0
+huge base    q5_0   w49                    vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=1 argmax_a=2
+huge base    q5_0   v1e3                   vmax=1.493 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=39 argmax_a=0
+huge base    q5_0   mix_1e3_after_motion   vmax=1.277 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=3 argmax_a=102
+huge base    q5_0   inf                    vmax=0.5901 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=1 argmax_a=0
+huge base    q5_0   nan_alt                vmax=0.2 vviol=0 amax=20 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge base    q5_0   tiny1e-8               vmax=3.062e-08 vviol=0 amax=3.567e-11 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=0
+huge base    q5_0   denorm                 vmax=7.767e-301 vviol=0 amax=8.289e-313 a_gt25=0 a_gt50=0 lim_exc=0 flips=0 argmax_a=95
+[huge 3s]
+oor merged: 120 cases, 37 bad; worst amax (20.000000000000018, (0, 1, 0.01, 'cmd'))
+    (1, 1, 0.0001, 'cmd', 'jump=0.0046 endin=True further=5.39e-07 amax=12.3')
+    (1, 1, 0.01, 'cmd', 'jump=0.0049 endin=True further=8.44e-06 amax=20.0')
+    (1, 1, 0.05, 'cmd', 'jump=0.0097 endin=True further=3.28e-05 amax=20.0')
+    (1, 1, 0.3, 'cmd', 'jump=0.0148 endin=True further=1.88e-04 amax=20.0')
+    (1, 1, 2.0, 'idle', 'jump=0.0149 endin=False further=-8.00e-04 amax=12.3')
+    (1, -1, 0.0001, 'cmd', 'jump=0.0046 endin=True further=5.10e-07 amax=12.3')
+    (1, -1, 0.01, 'cmd', 'jump=0.0049 endin=True further=8.41e-06 amax=20.0')
+    (1, -1, 0.05, 'cmd', 'jump=0.0097 endin=True further=3.28e-05 amax=20.0')
+    (1, -1, 0.3, 'cmd', 'jump=0.0148 endin=True further=1.96e-04 amax=20.0')
+    (1, -1, 2.0, 'idle', 'jump=0.0149 endin=False further=-8.00e-04 amax=12.3')
+    (2, 1, 2.0, 'idle', 'jump=0.0146 endin=False further=-8.00e-04 amax=9.0')
+    (2, -1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+    (3, 1, 0.0001, 'cmd', 'jump=0.0145 endin=True further=8.35e-07 amax=20.0')
+    (3, 1, 0.01, 'cmd', 'jump=0.0147 endin=True further=6.32e-09 amax=20.0')
+    (3, 1, 0.05, 'cmd', 'jump=0.0149 endin=True further=5.57e-08 amax=19.6')
+    (3, 1, 0.3, 'cmd', 'jump=0.0149 endin=True further=4.31e-07 amax=12.2')
+    (3, 1, 2.0, 'idle', 'jump=0.0143 endin=False further=-8.00e-04 amax=11.7')
+    (3, -1, 0.3, 'cmd', 'jump=0.0149 endin=True further=3.37e-04 amax=20.0')
+    (3, -1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.7')
+    (4, 1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+    (4, -1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+    (5, 1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+    (5, -1, 0.0001, 'cmd', 'jump=0.0017 endin=True further=7.00e-04 amax=15.0')
+    (5, -1, 0.01, 'cmd', 'jump=0.0032 endin=True further=1.03e-03 amax=20.0')
+    (5, -1, 0.05, 'cmd', 'jump=0.0064 endin=True further=1.11e-03 amax=20.0')
+    (5, -1, 0.3, 'cmd', 'jump=0.0100 endin=True further=7.84e-04 amax=20.0')
+    (5, -1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+    (6, 1, 0.0001, 'cmd', 'jump=0.0046 endin=True further=2.38e-06 amax=8.9')
+    (6, 1, 0.01, 'cmd', 'jump=0.0046 endin=True further=3.62e-05 amax=20.0')
+    (6, 1, 0.05, 'cmd', 'jump=0.0064 endin=True further=1.57e-04 amax=20.0')
+    (6, 1, 0.3, 'cmd', 'jump=0.0100 endin=True further=7.84e-04 amax=20.0')
+    (6, 1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+    (6, -1, 0.0001, 'cmd', 'jump=0.0046 endin=True further=2.41e-06 amax=8.9')
+    (6, -1, 0.01, 'cmd', 'jump=0.0046 endin=True further=3.63e-05 amax=20.0')
+    (6, -1, 0.05, 'cmd', 'jump=0.0064 endin=True further=1.57e-04 amax=20.0')
+    (6, -1, 0.3, 'cmd', 'jump=0.0100 endin=True further=7.84e-04 amax=20.0')
+    (6, -1, 2.0, 'idle', 'jump=0.0100 endin=False further=-8.00e-04 amax=8.0')
+oor base: 120 cases, 79 bad; worst amax (19850.75, (0, 1, 2.0, 'cmd'))
+    (1, 1, 0.01, 'cmd', 'jump=0.0100 endin=True further=1.19e-05 amax=20.0')
+    (1, 1, 0.05, 'cmd', 'jump=0.0500 endin=True further=2.92e-05 amax=350.7')
+    (1, 1, 0.05, 'idle', 'jump=0.0500 endin=True further=0.00e+00 amax=350.7')
+    (1, 1, 0.3, 'cmd', 'jump=0.3000 endin=True further=2.20e-04 amax=2850.7')
+    (1, 1, 0.3, 'idle', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.7')
+    (1, 1, 2.0, 'cmd', 'jump=2.0000 endin=True further=7.92e-04 amax=19850.8')
+    (1, 1, 2.0, 'idle', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (1, -1, 0.0001, 'cmd', 'jump=0.0046 endin=True further=5.11e-08 amax=8.9')
+    (1, -1, 0.01, 'cmd', 'jump=0.0100 endin=True further=2.94e-04 amax=20.0')
+    (1, -1, 0.05, 'cmd', 'jump=0.0500 endin=True further=8.35e-04 amax=350.7')
+    (1, -1, 0.05, 'idle', 'jump=0.0500 endin=True further=0.00e+00 amax=350.7')
+    (1, -1, 0.3, 'cmd', 'jump=0.3000 endin=True further=8.20e-04 amax=2850.7')
+    (1, -1, 0.3, 'idle', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.7')
+    (1, -1, 2.0, 'cmd', 'jump=2.0000 endin=True further=4.11e-04 amax=19850.8')
+    (1, -1, 2.0, 'idle', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (2, 1, 0.05, 'cmd', 'jump=0.0500 endin=True further=0.00e+00 amax=350.8')
+    (2, 1, 0.05, 'idle', 'jump=0.0500 endin=True further=0.00e+00 amax=350.8')
+    (2, 1, 0.3, 'cmd', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.8')
+    (2, 1, 0.3, 'idle', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.8')
+    (2, 1, 2.0, 'cmd', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (2, 1, 2.0, 'idle', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (2, -1, 0.05, 'cmd', 'jump=0.0500 endin=True further=0.00e+00 amax=350.7')
+    (2, -1, 0.05, 'idle', 'jump=0.0500 endin=True further=0.00e+00 amax=350.7')
+    (2, -1, 0.3, 'cmd', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.7')
+    (2, -1, 0.3, 'idle', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.7')
+    (2, -1, 2.0, 'cmd', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (2, -1, 2.0, 'idle', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (3, 1, 0.05, 'cmd', 'jump=0.0500 endin=True further=0.00e+00 amax=350.7')
+    (3, 1, 0.05, 'idle', 'jump=0.0500 endin=True further=0.00e+00 amax=350.7')
+    (3, 1, 0.3, 'cmd', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.7')
+    (3, 1, 0.3, 'idle', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.7')
+    (3, 1, 2.0, 'cmd', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (3, 1, 2.0, 'idle', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (3, -1, 0.01, 'cmd', 'jump=0.0149 endin=True further=1.35e-04 amax=20.0')
+    (3, -1, 0.05, 'cmd', 'jump=0.0500 endin=True further=0.00e+00 amax=350.8')
+    (3, -1, 0.05, 'idle', 'jump=0.0500 endin=True further=0.00e+00 amax=350.8')
+    (3, -1, 0.3, 'cmd', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.8')
+    (3, -1, 0.3, 'idle', 'jump=0.3000 endin=True further=0.00e+00 amax=2850.8')
+    (3, -1, 2.0, 'cmd', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+    (3, -1, 2.0, 'idle', 'jump=2.0000 endin=True further=0.00e+00 amax=19850.8')
+[oor 32s]
+limits merged: worst acc 18.4; 4 flagged
+     J1+ eps=0.0 into: vmax=0.6215 vviol=0 amax=18.35 a_gt25=0 a_gt50=0 lim_exc=0 flips=11 argmax_a=244
+     J1+ eps=0.001 into: vmax=0.6215 vviol=0 amax=18.35 a_gt25=0 a_gt50=0 lim_exc=0 flips=11 argmax_a=244
+     J1- eps=0.0 into: vmax=0.6215 vviol=0 amax=18.36 a_gt25=0 a_gt50=0 lim_exc=0 flips=11 argmax_a=244
+     J1- eps=0.001 into: vmax=0.6215 vviol=0 amax=18.35 a_gt25=0 a_gt50=0 lim_exc=0 flips=11 argmax_a=244
+limits base: worst acc 15.7; 0 flagged
+[limits 23s]

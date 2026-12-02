@@ -1,0 +1,464 @@
+--- merged/solver.py	2026-12-01 17:36:37.925022351 -0600
++++ final/solver.py	2026-12-01 20:33:39.767943368 -0600
+@@ -273,7 +273,7 @@
+                  sw_wref=0.5,         # rad/s: exact J4 rate |w_n|/|sin q5| at which the swing is full rate
+                  sw_vfull=0.15,       # m/s   full-stick linear speed (stick-magnitude normalisation)
+                  sw_wfull=0.5,        # rad/s full-stick angular speed
+-                 sw_mref=0.5,         # stick fraction at which the swing ramp reaches 1
++                 sw_mref=0.4,         # stick fraction at which the swing ramp reaches 1 ([FINAL] was 0.5)
+                  sw_pow=3.0,          # ramp = min(1, m/sw_mref)^sw_pow
+                  sw_mdecay=2.0,       # 1/s: stick magnitude for the ramp is peak-held, decaying at this rate
+                  sw_lead=0.05,        # s: stick-rate lead, m_eff = m + sw_lead * max(dm/dt, 0) (a stick being
+@@ -313,6 +313,41 @@
+                  cb_free=0.010,       # m-eq (weighted: m + 0.25 rad) of sideways motion allowed per blocked push
+                  cb_w=0.004,          # ... the stop then ramps in over this much more
+                  cb_tau=2.0,          # s: the used budget leaks back at this time constant while not blocked
++                 # --- [FINAL] verifier fixes (flags default ON except the two measured-and-rejected options
++                 #     stop_ss / bu_tau_s; with every flag off, stop_fall=0 and sw_mref=0.5 == merged m2) ----
++                 cont_reset=True,     # reset(q0) at the solver's own last output (node hold + reset) is a
++                 cont_tol=0.02,       #   CONTINUATION: long-memory state (creep budget, lost-rotation integral,
++                                      #   elbow branch side) is kept instead of re-latched; rad tolerance
++                 cb_persist=True,     # creep budget is NOT refilled by a release: it leaks (cb_tau) and is
++                                      #   re-issued only when a different joint/side becomes the pin
++                 stop_ss=False,       # OPTION (off): stop decision from an accel-box-free solve; kills the
++                                      #   period-2 loop too but stops more often (boot sessions stuck .072 vs .054)
++                 stop_fall=0.10,      # s: the stop gate rises at once but falls at most dt/stop_fall per tick
++                 stop_latch=0.10,     # s: ... and only after it has been below its held value this long
++                 bu_tau_s=0.0,        # OPTION (off): s, low-pass of the boot stall signal (cost boot seeds 515/517)
++                 elb_strict=True,     # elbow crossing only where it is the sole way out: translation demand
++                                      #   with J1 or J2 at a limit; capped J3 rate; braked re-arm; hysteresis
++                 elb_out_off=0.15,    # cos below which an armed band switches off (on again above elb_out)
++                 elb_pin_tol=0.05,    # rad: J1/J2 this close to a limit counts as pinned for the crossing
++                 v_cross=0.3,         # rad/s: J3 rate cap toward / through q3* while crossing is allowed
++                 elb_wall=0.01,       # rad: band gated off without a crossing case -> wall this far before q3*
++                 a_rearm=20.0,        # rad/s^2: J3 braking when the band re-arms in front of a moving J3
++                 bu_strict=True,      # boot unfold only in the true corner (J2 AND J3 near the stowed limits),
++                 bu_mref=0.3,         #   pull rate scaled by stick fraction / bu_mref (<= 1),
++                 bu_cmin_rot=0.05,    #   rotation-only command: pull only when along the command (cos >= this)
++                 bu_sh_off=True,      #   and the shoulder escape is faded out while the unfold is active;
++                 bu_budget=0.05,      #   m-eq of sideways tool motion the unfold may spend before it fades out
++                 bu_bw=0.03,          #   ... over this much more
++                 bu_btau=3.0,         #   s: leak time constant of that budget while not unfolding
++                 bu_kprog=1.0,        #   sideways motion is charged net of bu_kprog x the progress made with it
++                 sw_pin_band=True,    # n0 small-stick pin only where the wrist is really singular:
++                 sw_pin_on=0.05,      #   full pin for |q5| <= sw_pin_on,
++                 sw_pin_w=0.05,       #   none beyond sw_pin_on + sw_pin_w (the swing band g5 is unchanged)
++                 sw_acc_cap=True,     # sustained-demand swing rate capped by the stick fraction (m / sw_acc_mref)
++                 sw_acc_mref=0.5,     #   so a 10 % stick never swings J4 at full speed; the lost-rotation
++                                      #   integral leaks while released and survives a continuation reset
++                 sw_gate_rise=0.05,   # s: the J4/J6 (n0) cost weight may rise 0 -> 1 no faster than this (0 = off);
++                                      #   a one-tick 0 -> 1 jump at a stick reversal gave a 4-tick J1 zig-zag
+                  ):
+         self.kin, self.dt = kin, dt
+         self.fk = _FastKin(kin)
+@@ -369,6 +404,18 @@
+         self.pr_step, self.pr_ret, self.pr_sig_e = pr_step, pr_ret, pr_sig_e
+         self.pr_sig_tol, self.pr_eps = pr_sig_tol, pr_eps
+         self.elbow_cross, self.elb_out, self._elbow_on = elbow_cross, elb_out, True   # [MERGE]
++        # [FINAL] verifier-fix parameters
++        self.cont_reset, self.cont_tol, self.cb_persist = cont_reset, cont_tol, cb_persist
++        self.stop_ss, self.stop_fall, self.bu_tau_s = stop_ss, stop_fall, bu_tau_s
++        self.stop_latch_n = int(round(stop_latch / dt))
++        self.elb_strict, self.elb_out_off, self.elb_pin_tol = elb_strict, elb_out_off, elb_pin_tol
++        self.v_cross, self.a_rearm, self.elb_wall, self._elb_cross = v_cross, a_rearm, elb_wall, False
++        self.bu_strict, self.bu_mref, self.bu_cmin_rot, self.bu_sh_off = bu_strict, bu_mref, bu_cmin_rot, bu_sh_off
++        self.bu_budget, self.bu_bw, self.bu_btau, self.bu_kprog = bu_budget, bu_bw, bu_btau, bu_kprog
++        self.bu_acc = 0.0
++        self.sw_pin_band, self.sw_pin_on, self.sw_pin_w = sw_pin_band, sw_pin_on, sw_pin_w
++        self.sw_acc_cap, self.sw_acc_mref, self.sw_gate_rise, self._sw_gate = sw_acc_cap, sw_acc_mref, sw_gate_rise, 0.0
++        self._stepped = False
+         if elbow_urdf:
+             self.elbow_q3 = self._stretch_angle()
+         self._cmd_active = False
+@@ -380,6 +427,9 @@
+         if self.hygiene and not np.all(np.isfinite(q0)):     # [hygiene] never latch a NaN pose
+             q0 = np.where(np.isfinite(q0), q0, 0.0)
+             q0 = np.clip(q0, self.kin.lower, self.kin.upper)
++        # [FINAL] hook: continuation reset (the node holds, then resets at the pose it last commanded)
++        cont = self._is_continuation(q0)
++        keep = (self.sw_acc, self.cb_acc, self.cb_key, self.elbow_side, self.bu_acc) if cont else None
+         R, pe, _, _ = self.fk.frames(q0)
+         self.p_ref, self.R_ref = pe.copy(), R.copy()
+         self.sh_side = 0.0           # [ELBOW TRACK] latched radial escape side (+/-1, 0 = none)
+@@ -387,16 +437,31 @@
+         self.qd_prev = np.zeros(6)
+         self.sw_dir = 0.0
+         self.sw_d, self.sw_held = 0, 0      # [WRIST TRACK] chosen J4 branch (+1/-1/0), ticks held
++        self._sw_gate = 0.0                 # [FINAL] rate-limited n0 weight
+         self.sw_acc = 0.0                   # [WRIST TRACK] leaky integral of the lost rotation (rad)
+         self.sw_m = 0.0                     # [WRIST TRACK] peak-held stick magnitude
+         self.sw_mraw = 0.0                  # [WRIST TRACK] previous raw stick magnitude (for the lead)
+         self.bu_lvl, self.bu_sprev = 0.0, 1.0      # graft #7 state
++        self.bu_acc = 0.0                          # [FINAL] unfold side-motion budget used (m-eq)
+         self.cb_acc, self._g_stop = 0.0, 0.0       # [MERGE] creep budget used (m-eq), this tick's stop gate
+         self.elbow_side = 1.0 if q0[2] > self.elbow_q3 else -1.0
+         # [hygiene] diagnostics live in self.diag (fixed-size dict, overwritten every tick);
+         # self.info is the public method info(). Do NOT assign self.info = ... anywhere.
+         self.diag = {}
+         self.q_last = q0.copy()
++        self.cb_key = frozenset()                  # [FINAL] pin(s) the creep budget was spent on
++        self._g_hold, self._g_low = 0.0, 0         # [FINAL] latched / rate-limited stop gate
++        if keep is not None:                       # [FINAL] continuation: keep the long-memory state
++            self.sw_acc, self.cb_acc, self.cb_key, self.elbow_side, self.bu_acc = keep
++            self._elbow_pending = False
++
++    def _is_continuation(self, q0):
++        """[FINAL] True when reset() is called at (within cont_tol of) the solver's own last output after
++        it has been stepped: the node's hold + reset(q), or a clamp resync. Not for a fresh start."""
++        if not (self.cont_reset and self._stepped and np.all(np.isfinite(q0))):
++            return False
++        ql = getattr(self, 'q_last', None)
++        return ql is not None and float(np.max(np.abs(q0 - ql))) <= self.cont_tol
+ 
+     # ------------------------------------------------------------------
+     def _vlim(self, d, a):
+@@ -421,6 +486,9 @@
+             lb[2] = max(lb[2], -self._vlim(q[2] - (self.elbow_q3 + self.elbow_margin), self.a_elb))
+         if self.elbow_recentre and self._elbow_on:   # [ELBOW TRACK] hook: leave the band if inside
+             self._recentre(q, lb, ub)
++        if self.stop_ss:                             # [FINAL] hook: accel-free bounds for the stop decision
++            ub_na = np.minimum(ub, (self.kin.upper - q) / dt)
++            self._lbub_na = (np.minimum(np.maximum(lb, (self.kin.lower - q) / dt), ub_na), ub_na)
+         # acceleration box (lowest priority)
+         alo, ahi = self.qd_prev - self.amax * dt, self.qd_prev + self.amax * dt
+         lb2, ub2 = np.maximum(lb, alo), np.minimum(ub, ahi)
+@@ -635,14 +703,24 @@
+             ramp = min(1.0, self._stick_m / self.sw_mref) ** self.sw_pow
+             # sustained demand: once the operator has asked for > sw_acc_on rad of rotation the wrist
+             # cannot make, reconfigure regardless of how small the stick is
+-            ramp = max(ramp, _smooth((self.sw_acc - self.sw_acc_on) / (self.sw_acc_full - self.sw_acc_on)))
++            racc = _smooth((self.sw_acc - self.sw_acc_on) / (self.sw_acc_full - self.sw_acc_on))
++            if self.sw_acc_cap:   # [FINAL] the sustained-demand swing runs at a stick-proportional rate
++                racc *= min(1.0, self._stick_m / max(self.sw_acc_mref, 1e-9))
++            ramp = max(ramp, racc)
+             gate = g5
+             if self.sw_gmix:
+                 # the n0 rate is pinned to r only as far as the stick is small (1 - ramp): a big stick gets
+                 # the base gate, so the QP may still use J4/J6 counter-rotation as a first-order
+                 # substitute (e.g. for a pinned J1) where the decoupled demand sees no lost rotation
+                 gb = _smooth((need - self.need0) / self.need_w) * _smooth(mag / self.sw_demand)
+-                gate = g5 * max(1.0 - ramp, gb)
++                gp = 1.0
++                if self.sw_pin_band:   # [FINAL] pin only where the wrist is really singular (|q5| small);
++                    gp = 1.0 - _smooth((abs(q[4]) - self.sw_pin_on) / max(self.sw_pin_w, 1e-9))
++                    # the big-stick gate uses the base 'need' (first-order J4 rate beyond sw_vcap): where
++                    # the plain Jacobian motion fits the joint speed, the QP keeps it (base behaviour)
++                    gb = _smooth((abs(be) / (max(s5, 1e-4) * self.sw_vcap) - self.need0) / self.need_w) * \
++                        _smooth(mag / self.sw_demand)
++                gate = g5 * max((1.0 - ramp) * gp, gb)
+                 if gate <= 0.0:
+                     return 0.0, 0.0, need
+         else:
+@@ -688,6 +766,10 @@
+         return rows, rhs
+ 
+     # ------------------------------------------------------------------
++    def _bu_trans(self, v):
++        """[FINAL] translation-dominant stick (in stick fractions)."""
++        return math.sqrt(float(v[:3] @ v[:3])) / self.sw_vfull >= math.sqrt(float(v[3:] @ v[3:])) / self.sw_wfull
++
+     def _unfold_terms(self, q, J, v, released):
+         """Graft #7, boot-corner unfold. Returns (hdiag[6], gadd[6], level) for a low-weight posture
+         cost  0.5 w_j (qd_j - r_j)^2  on J2/J3 that pulls them off the stowed corner limits (J2 upper,
+@@ -703,24 +785,47 @@
+         c3 = 1.0 - _smooth((q[2] - self.lo[2]) / b)
+         stall = 1.0 - _smooth((self.bu_sprev - self.bu_s_on) / max(self.bu_s_w, 1e-9))
+         tgt = max(c2, c3) * stall
++        if self.bu_strict and not self._bu_trans(v):
++            # [FINAL] for a rotation-dominant stick the corner is J2 AND J3 near their stowed limits: J2 near its
++            # upper limit with an open elbow (or a folded elbow with J2 far down) is not the stowed corner, and
++            # pulling J2/J3 there only translates the tool (verifier: 10-61 mm unasked translation).
++            # AND-factor: full while both are within bu_band of the corner, zero once either is 2 bu_band away.
++            # (A translation-dominant stick keeps the single-joint corner: J2 or J3 pinned on its limit
++            # stalls exactly the motion the unfold restores.)
++            a2 = 1.0 - _smooth((self.hi[1] - q[1] - b) / b)
++            a3 = 1.0 - _smooth((q[2] - self.lo[2] - b) / b)
++            tgt *= min(a2, a3)
+         rate = self.dt / (self.bu_rise if tgt > self.bu_lvl else self.bu_fall)
+         self.bu_lvl += max(-rate, min(rate, tgt - self.bu_lvl))
+-        if self.bu_lvl <= 1e-6:
++        lvl = self.bu_lvl
++        if self.bu_strict and self.bu_budget > 0.0:
++            # [FINAL] bounded unfold: the posture pull and the unwanted-ratio relaxation fade out once the
++            # sideways tool motion spent while unfolding exceeds bu_budget (m-eq); it leaks back (bu_btau)
++            lvl *= 1.0 - _smooth((self.bu_acc - self.bu_budget) / max(self.bu_bw, 1e-9))
++        if lvl <= 1e-6:
+             return None
+         wv = self.Wm * v
+         nv = math.sqrt(float(wv @ wv))
++        cmin, kv = self.bu_cmin, 1.0
++        if self.bu_strict:
++            # [FINAL] pull rate scaled by the stick fraction; a rotation-only stick needs a positive cosine
++            m = max(math.sqrt(float(v[:3] @ v[:3])) / self.sw_vfull, math.sqrt(float(v[3:] @ v[3:])) / self.sw_wfull)
++            kv = min(1.0, m / max(self.bu_mref, 1e-9))
++            if float(v[:3] @ v[:3]) < 1e-12:
++                cmin = max(cmin, self.bu_cmin_rot)
+         hd, gd = np.zeros(6), np.zeros(6)
+         for j, cj, r in ((1, c2, max(-self.bu_v, min(0.0, self.bu_k * ((self.hi[1] - self.bu_off2) - q[1])))),
+                          (2, c3, min(self.bu_v, max(0.0, self.bu_k * ((self.lo[2] + self.bu_off3) - q[2]))))):
+             if cj <= 0.0 or r == 0.0:
+                 continue
+             col = self.Wm * J[:, j] * math.copysign(1.0, r)
++            r *= kv                                   # [FINAL] bu_strict stick scaling (after the sign)
+             cos = float(col @ wv) / max(nv * math.sqrt(float(col @ col)), 1e-12)
+-            fa = _smooth((cos - self.bu_cmin) / max(self.bu_cw, 1e-9))
+-            w = self.bu_w * self.bu_lvl * fa
++            fa = _smooth((cos - cmin) / max(self.bu_cw, 1e-9))
++            w = self.bu_w * lvl * fa
+             hd[j] += w
+             gd[j] -= w * r
+-        return hd, gd, self.bu_lvl
++        return hd, gd, lvl
+ 
+     # ------------------------------------------------------------------
+     @staticmethod
+@@ -742,14 +847,15 @@
+     # ------------------------------------------------------------------
+     # [ELBOW TRACK, graft #6] elbow branch safety + shoulder escape
+     # ------------------------------------------------------------------
+-    def _elbow_cross_gate(self, q, z, pj, pe, xd, released):
++    def _elbow_cross_gate(self, q, z, pj, pe, xd, released, stick=None):
+         """[MERGE] trap fix (trap/qp_dik elbow_gate, strict trap 1175). The stretched elbow loses only
+         RADIAL wrist-centre motion; a tangential or inward demand can be served straight through q3*.
+         The band is therefore a wall only while the stick pushes the wrist centre outward
+         (cos > elb_out) or the stick is released; the branch side follows q3 outside the band."""
+         if abs(q[2] - self.elbow_q3) >= self.elbow_margin and not self._elbow_pending:
+             self.elbow_side = 1.0 if q[2] > self.elbow_q3 else -1.0
+-        self._elbow_on = True
++        was_on = self._elbow_on
++        self._elbow_on, self._elb_cross = True, False
+         if released:
+             return
+         wc = pj[4]
+@@ -758,12 +864,49 @@
+         rv = rv - float(rv @ z[1]) * z[1]
+         nr, nv = float(np.linalg.norm(rv)), float(np.linalg.norm(v_wc))
+         if nv > 1e-6 and nr > 1e-6:
+-            self._elbow_on = float(rv @ v_wc) / (nr * nv) > self.elb_out
++            cos = float(rv @ v_wc) / (nr * nv)
++            if not self.elb_strict:
++                self._elbow_on = cos > self.elb_out
++                return
++            # [FINAL] crossing only where nothing else can serve the stick: hysteresis on the radial
++            # cosine, a translation (not rotation-lever) demand, and J1 or J2 at a position limit
++            # (the trap-1175 situation). Everything else keeps the near branch canonical.
++            self._elbow_on = cos > (self.elb_out_off if was_on else self.elb_out)
++            if not self._elbow_on and stick is not None:
++                vt = float(np.linalg.norm(stick[:3]))
++                vr = float(np.linalg.norm(np.cross(stick[3:], pe - wc)))
++                pinned = any(min(self.hi[i] - q[i], q[i] - self.lo[i]) < self.elb_pin_tol for i in (0, 1))
++                self._elb_cross = vt > 1e-4 and vt >= vr and pinned
+ 
+     def _band_gated(self, q, lb, ub):
+         """[MERGE] the keep-out band of _bounds, skipped while _elbow_on is False. Re-armed inside
+         the band (stick released or turned outward mid-crossing), it brakes J3 at a_lim instead of
+-        stepping its rate to zero."""
++        stepping its rate to zero.
++        [FINAL] elb_strict: gated off, J3 may enter the band but q3* itself stays a wall (elb_wall before
++        it, braked at a_elb), so tangential / rotation / inward commands never flip the elbow onto the far
++        branch (from the far branch they may return through q3* to the canonical near one, as before). Only
++        the trap-1175 case (translation demand with J1 or J2 at a limit) may cross, at <= v_cross. Re-armed
++        anywhere (outside the band too), the bound never asks J3 to brake harder than a_rearm, so the
++        rate cannot step (verifier: one-tick J3 steps of 30-126 rad/s^2)."""
++        if self.elb_strict:
++            ab = self.a_rearm * self.dt
++            sg = -1.0 if self.elbow_side < 0 else 1.0
++            d = ((self.elbow_q3 - self.elbow_margin) - q[2]) if sg < 0 else (q[2] - (self.elbow_q3 + self.elbow_margin))
++            v = self._vlim(d, self.a_elb) if d > 0 else 0.0
++            if not self._elbow_on:
++                if sg > 0:              # far branch: going back through q3* to the canonical near branch is free
++                    return
++                if self._elb_cross:     # the trap-1175 situation: J3 may cross q3* at no more than v_cross
++                    v = max(v, self.v_cross)
++                else:                   # tangential / inward: the band may be entered, q3* itself is a wall
++                    dw = d + self.elbow_margin - self.elb_wall
++                    v = self._vlim(dw, self.a_elb) if dw > 0 else 0.0
++            v = max(v, -sg * self.qd_prev[2] - ab)          # braking fallback (never a rate step)
++            if sg < 0:
++                ub[2] = min(ub[2], v)
++            else:
++                lb[2] = max(lb[2], -v)
++            return
+         if not self._elbow_on:
+             return
+         if self.elbow_side < 0:
+@@ -984,6 +1127,8 @@
+         vl = float(v_wc @ el)
+         need = abs(vl) / (max(rho, 1e-6) * self.sh_w1)
+         gate = _smooth((need - self.sh_need0) / self.sh_need_w) * _smooth(abs(vl) / self.sh_demand)
++        if self.bu_strict and self.bu_sh_off and self.boot_unfold:   # [FINAL] hook: no escape while unfolding
++            gate *= 1.0 - min(1.0, 2.0 * self.bu_lvl)
+         if abs(rho_s) > self.sh_lock:
+             self.sh_side = 0.0                  # clearly on one side: no latch needed
+         if gate <= 0.0:
+@@ -1035,6 +1180,7 @@
+         if released:
+             self.p_ref, self.R_ref = pe.copy(), R.copy()
+             fb = np.zeros(6)
++            self._g_hold, self._g_low = 0.0, 0              # [FINAL] stop-gate hold ends with the push
+         else:
+             ep = self.p_ref - pe
+             er = _rot_log(self.R_ref @ R.T)
+@@ -1059,6 +1205,12 @@
+                 r_sw, gate, need = self._wrist_swing(q, z, pj, pe, J, v + fb, v)
+             else:
+                 r_sw, gate, need = self._swing_pref(q, z, pj, pe, J, v + fb)
++            if self.sw_gate_rise > 0.0:                # [FINAL] hook: the n0 weight rises over sw_gate_rise
++                gate = min(gate, self._sw_gate + dt / self.sw_gate_rise)
++        if self.sw_gate_rise > 0.0:
++            self._sw_gate = gate
++        if released and self.sw_acc_cap:            # [FINAL] hook: the lost-rotation integral leaks
++            self.sw_acc *= 1.0 - dt / self.sw_acc_tau  #   while released (it survives a continuation reset)
+ 
+         # ---- QP in x = [qd(6), s_l, s_a]
+         A = np.zeros((6, 8))
+@@ -1082,7 +1234,7 @@
+         if self.sh_escape and not released:          # [ELBOW TRACK] hook: shoulder escape bias
+             sh = self._shoulder_bias(q, z, pj, pe, J, v, S, H, g)
+         if self.elbow_cross:                         # [MERGE] hook: band wall only for outward demand
+-            self._elbow_cross_gate(q, z, pj, pe, v + fb, released)
++            self._elbow_cross_gate(q, z, pj, pe, v + fb, released, v)   # [FINAL] + stick
+         lb, ub = self._bounds(q)
+         lo = np.concatenate([lb, [0.0, 0.0]])
+         hi = np.concatenate([ub, [1.0, 1.0]])
+@@ -1116,7 +1268,20 @@
+ 
+         x, act = solve(1.0)
+         u = 0.0
+-        if self.adapt and not released:
++        if self.adapt and not released and self.stop_creep and (self.stop_ss or self.stop_fall > 0.0):
++            # [FINAL] hook: graft-#2 stop gate latched / rate-limited (optionally decided accel-free; _stop_ss)
++            urel = 1.0 + self.bu_relax * bu_lvl
++            ufun = lambda xx: self._unwanted_ratio(Wp * (J @ xx[:6] - fb), wl, wa) / urel  # noqa: E731
++            u = ufun(x)
++            f = 1.0
++            if u > self.u0:
++                f = self.rho_lo + (1.0 - self.rho_lo) * (1.0 - _smooth((u - self.u0) / (self.u1 - self.u0)))
++                if u > self.u1:
++                    f *= (self.u1 / u) ** self.u_pow
++            f *= self._stop_ss(q, JW, wl, wa, H, g, C, d, nl, na, ufun, x, lb, ub)
++            if f < 1.0:
++                x, act = solve(f)
++        elif self.adapt and not released:
+             u = self._unwanted_ratio(Wp * (J @ x[:6] - fb), wl, wa)
+             u /= 1.0 + self.bu_relax * bu_lvl     # [graft #7 hook 2/3] permissive (SNS-like) in the boot corner
+             if u > self.u0:
+@@ -1133,7 +1298,10 @@
+         qd = x[:6]
+         s_l, s_a = float(x[6]), float(x[7])
+         # [graft #7 hook 3/3] stall signal for the next tick: min slack scale (s_a weighted by bu_ang)
+-        self.bu_sprev = min(s_l if nl > 1e-12 else 1.0, 1.0 - self.bu_ang * (1.0 - s_a) if na > 1e-12 else 1.0)
++        s_now = min(s_l if nl > 1e-12 else 1.0, 1.0 - self.bu_ang * (1.0 - s_a) if na > 1e-12 else 1.0)
++        if self.bu_tau_s > 0.0 and not released:   # [FINAL] low-pass: no one-tick stall/unstall feedback loop
++            s_now = self.bu_sprev + min(1.0, dt / self.bu_tau_s) * (s_now - self.bu_sprev)
++        self.bu_sprev = s_now
+         if self.hygiene:   # [hygiene] hook: an out-of-range q is ramped in by _oor_guard, never snapped
+             qn = np.clip(q + qd * dt, np.minimum(self.kin.lower, q), np.maximum(self.kin.upper, q))
+         else:
+@@ -1141,6 +1309,12 @@
+         self.qd_prev = (qn - q) / dt
+         if self.creep_budget:            # [MERGE] creep budget bookkeeping (see _creep_update)
+             self._creep_update(J, released, wl, wa)
++        if self.boot_unfold and self.bu_strict and self.bu_budget > 0.0:   # [FINAL] hook: unfold budget
++            if bu_lvl > 0.0 and not released:
++                unw = self._unw(J, wl, wa)      # only sideways motion NOT matched by progress is spent
++                self.bu_acc += dt * min(1.0, 2.0 * bu_lvl) * max(0.0, unw - self.bu_kprog * self._along)
++            else:
++                self.bu_acc *= 1.0 - dt / self.bu_btau
+         if not released:
+             # reference advances by the scaled command plus beta x the deliberate residual the
+             # QP chose to accept (J qd - S v); beta = 1 means CLIK only fights integration error.
+@@ -1154,6 +1328,9 @@
+                          sh=sh, boot=bu_lvl)       # [MERGE] elbow 'sh' and boot 'boot' diagnostics
+         if self.hygiene:
+             self._guard_state(qn, pe, R)
++        else:
++            self.q_last = qn.copy()                # [FINAL] continuation-reset reference
++        self._stepped = True
+         return qn
+ 
+     # ------------------------------------------------------------------
+@@ -1230,14 +1407,82 @@
+         self._fstop = f
+         return f
+ 
++    def _stop_ss(self, q, JW, wl, wa, H, g, C, d, nl, na, ufun, x1, lb1, ub1):
++        """[FINAL] graft-#2 stop gate with a latch. The merged stop factor closed a one-tick loop through
++        qd_prev (a stopped tick looks 'not responsible' next tick, and so on): a period-2 limit cycle,
++        f alternating 0.02/0.19/0.04/0.34, a joint buzzing at 20 rad/s^2 (verifier). Default: the gate is
++        decided as before on the first (accel-boxed) solve, then LATCHED: it rises at once, is held for
++        stop_latch after its last rise and only then falls at dt/stop_fall per tick. Option stop_ss: decide
++        it on the same QP without the acceleration box instead (also loop-free, but stops more often).
++        Returns the rho multiplier."""
++        self._pin = []
++        gr = 0.0
++        if not self.stop_ss:             # latch only: decide on the first (accel-boxed) solve as before
++            u1 = ufun(x1)
++            if u1 > self.u0 or self.stop_generic:
++                f0 = self._stop_factor(u1, x1, lb1, ub1, q, JW, wl, wa, (H, g, C, d, nl, na, ufun))
++                gr = (1.0 - f0) / (1.0 - self.rho_stop)
++        elif any(self.hi[i] - q[i] < self.pin_tol or q[i] - self.lo[i] < self.pin_tol for i in self.pin_joints):
++            lbn, ubn = self._lbub_na
++            dn = d.copy()
++            dn[:6] = lbn
++            dn[8:14] = -ubn
++            Hs, gs = H.copy(), g.copy()
++            cl, ca = self.rho_l * nl + 1e-9, self.rho_a * na + 1e-9
++            Hs[6, 6] += cl
++            gs[6] -= cl
++            Hs[7, 7] += ca
++            gs[7] -= ca
++            x0, _, ok = solve_qp(Hs, gs, C, dn)
++            if ok and np.all(np.isfinite(x0)):
++                u0 = ufun(x0)
++                if u0 > self.u0 or self.stop_generic:
++                    f0 = self._stop_factor(u0, x0, lbn, ubn, q, JW, wl, wa, (H, g, C, dn, nl, na, ufun))
++                    gr = (1.0 - f0) / (1.0 - self.rho_stop)
++        gh = gr
++        if self.stop_fall > 0.0:
++            if gr >= self._g_hold:
++                self._g_low = 0
++            else:                        # latched: hold for stop_latch, then fall at dt/stop_fall per tick
++                self._g_low += 1
++                gh = self._g_hold if self._g_low <= self.stop_latch_n else max(gr, self._g_hold - self.dt / self.stop_fall)
++        self._g_hold = gh
++        f = 1.0 - (1.0 - self.rho_stop) * gh
++        self._fstop = f
++        return f
++
++    def _unw(self, J, wl, wa):
++        """[FINAL] weighted sideways speed (m-eq/s) of the rate just commanded (qd_prev) w.r.t. the stick."""
++        a = self.Wp * (J @ self.qd_prev)
++        unw2, along = 0.0, 0.0
++        for sl, w in ((slice(0, 3), wl), (slice(3, 6), wa)):
++            ag = a[sl]
++            nw = math.sqrt(float(w @ w))
++            if nw > 1e-9:
++                c = float(ag @ w) / nw
++                along += max(c, 0.0)
++                unw2 += float(ag @ ag) - c * c + min(c, 0.0) ** 2
++            else:
++                unw2 += float(ag @ ag)
++        self._along = along
++        return math.sqrt(max(unw2, 0.0))
++
+     def _creep_update(self, J, released, wl, wa):
+         """[MERGE] creep budget: integrate the sideways (unwanted) weighted tool motion of the
+         command actually sent while the pinned-stop condition holds; leak it back otherwise; a
+         release resets it (every new push gets a fresh, bounded creep allowance)."""
+         if released:
+-            self.cb_acc = 0.0
++            if self.cb_persist:          # [FINAL] a release does not refill the budget: it only leaks
++                self.cb_acc *= 1.0 - self.dt / self.cb_tau
++            else:
++                self.cb_acc = 0.0
+             return
+         if self._g_stop > 0.0:
++            if self.cb_persist:          # [FINAL] a fresh allowance only for a different pinned joint/side
++                key = frozenset(self._pin)
++                if self.cb_key and not (key & self.cb_key):
++                    self.cb_acc = 0.0
++                self.cb_key = key
+             a = self.Wp * (J @ self.qd_prev)
+             unw2 = 0.0
+             for sl, w in ((slice(0, 3), wl), (slice(3, 6), wa)):

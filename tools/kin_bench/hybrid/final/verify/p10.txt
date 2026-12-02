@@ -1,0 +1,1 @@
+SUMMARY n=180 prog merged 0.672 nobu 0.609 base 0.634 | perp_cm mean merged 5.2 nobu 4.0 base 3.6 | down>3cm merged 2 base 2 | max down merged 5.0 base 5.0

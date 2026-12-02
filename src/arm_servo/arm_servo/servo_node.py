@@ -66,7 +66,7 @@ class ServoNode(Node):
         dp('base_frame', 'base_link')
         dp('tip_frame', 'Link6')
         dp('command_frame', 'world_link')
-        dp('solver', 'qp_dik')
+        dp('solver', 'qp_hybrid')
         dp('solver_params', '{}')
         dp('publish_rate', 100.0)
         dp('max_joint_speed', 1.5)
@@ -220,8 +220,20 @@ class ServoNode(Node):
         self._publish(q_next)
         reason = self.stuck.update(q_old, self.q, twist)
         if reason:
-            self.get_logger().warn(f'not moving on [{describe_command(self.cmd)}]: {reason} '
+            limiting = self._solver_info().get('limiting')
+            solver_says = f' (solver: {limiting})' if limiting else ''
+            self.get_logger().warn(f'not moving on [{describe_command(self.cmd)}]: {reason}{solver_says} '
                                    f'| q={np.round(self.q, 3).tolist()}')
+
+    def _solver_info(self):
+        """The solver's own diagnostics (qp_hybrid has ``info()``); {} if it has none or it fails."""
+        info = getattr(self.solver, 'info', None)
+        if info is None:
+            return {}
+        try:
+            return info()
+        except Exception:  # noqa: BLE001 - diagnostics must never break the servo
+            return {}
 
     def _step_solver(self, twist):
         try:
@@ -259,6 +271,7 @@ class ServoNode(Node):
             rotation_frame='tool' if self.tool_rot else 'world',
             sigma_min=round(smin, 4), wrist_straight=bool(abs(self.q[4]) < 0.1),
             stuck=self.stuck.last_reason if self.stuck.reported else '',
+            limiting=self._solver_info().get('limiting', ''),
             ee_xyz_world=np.round(p[:3, 3], 4).tolist(), q=np.round(self.q, 4).tolist()))))
 
 

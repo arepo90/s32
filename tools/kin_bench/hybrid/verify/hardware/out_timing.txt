@@ -1,0 +1,2 @@
+merged  n=13600 median=0.573 p99=0.990 p99.9=1.340 max=1.549 ms  >5ms: 0  >10ms: 0
+base    n=13600 median=0.390 p99=0.697 p99.9=0.812 max=1.232 ms  >5ms: 0  >10ms: 0

@@ -1,0 +1,1 @@
+{"stop_creep": false} {"j6": 0.1226, "boot_yaw": [0.0775, 0.608], "big_yaw": 0.888, "joint_limit_roll": 0.851, "random_joystick": 0.819, "random_joystick_fast": 0.859, "random_holdout": 0.887, "random_holdout_boot": 0.536}

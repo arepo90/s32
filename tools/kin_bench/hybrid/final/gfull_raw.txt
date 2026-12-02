@@ -1,0 +1,56 @@
+/usr/lib/python3/dist-packages/scipy/__init__.py:146: UserWarning: A NumPy version >=1.17.3 and <1.25.0 is required for this version of SciPy (detected version 1.26.4
+  warnings.warn(f"A NumPy version >={np_minversion} and <{np_maxversion}"
+boot_random.progress                       0.76 PASS  base=0.5364
+boot_yaw.progress                          0.61 PASS  base=0.6083
+boot_yaw.translation_m                   0.0777 FAIL  base=0.07746
+chatter.progress                         0.7819 PASS  base=0.7928
+fine.progress_mean                       0.6182       REGRESS base=0.7254
+fine.progress_min                        0.2154 FAIL  REGRESS base=0.2409
+fine.whip_max                           12.5233 PASS  base=143.8
+holdout.big_yaw                           0.761       base=0.888
+holdout.chatter_wrist                     0.782       base=0.793
+holdout.off                               0.138       base=0.1388
+holdout.progress                         0.7565 FAIL  REGRESS base=0.7837
+holdout.random_holdout                    0.886       base=0.887
+holdout.random_holdout_boot                0.76       REGRESS base=0.536
+holdout.reverse_at_boundary               0.606       
+holdout.slow_fine                         0.648       base=0.934
+holdout.stretch_wrist_combo               0.852       base=0.842
+holdout.stuck                            0.0415       REGRESS base=0.01884
+holdout.violations                            0 PASS  
+j6_hold.creep_m                          0.0073 PASS  base=0.1226
+nan_twist.ok                                  1 PASS  
+oor_q0.ok                                     1 PASS  base=0
+push_inward.each                   [1.0, 0.939, 0.932, 0.922]       
+push_inward.min                          0.9216 PASS  base=0.9216
+push_inward.violations                        0       
+shoulder_wrist.progress                  0.8206 PASS  base=0.2378
+shoulder_wrist.whip                     22.2433       base=39.84
+sweep77.off_mean                          0.145       base=0.1458
+sweep77.progress_mean                    0.8195 PASS  base=0.8243
+sweep77.stuck_mean                       0.0384       REGRESS base=0.01713
+sweep77.violations                            0 PASS  
+trap.off                                  0.136       base=0.131
+trap.progress                             0.801       base=0.798
+trap.spec_traps                              13 PASS  REGRESS base=8
+trap.strict_traps                             0 PASS  base=1
+trap.stuck                                  119       REGRESS base=82
+trap.violations                               0       
+visible.boot_zero                         0.985       
+visible.elbow_stretch                     0.788       
+visible.joint_limit_roll                   0.79       base=0.851
+visible.nominal_rotate                      1.0       
+visible.nominal_translate                   1.0       
+visible.off                              0.0747       base=0.07739
+visible.progress                         0.8909 PASS  base=0.8955
+visible.random_joystick                    0.76       base=0.819
+visible.random_joystick_fast              0.844       base=0.859
+visible.shoulder_pass                     0.969       REGRESS base=0.884
+visible.stuck                            0.0364       REGRESS base=0.008238
+visible.violations                            0 PASS  
+visible.wrist_cross                         1.0       
+visible.wrist_lost_dir                    0.843       
+visible.wrist_lost_dir_exact              0.822       
+zero_stop.residual_rad                      0.0 PASS  
+zero_stop.stop_qdd                         20.0 PASS  
+GATES: FAIL: boot_yaw.translation_m, fine.progress_min, holdout.progress

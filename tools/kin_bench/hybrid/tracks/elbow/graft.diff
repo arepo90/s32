@@ -1,0 +1,347 @@
+--- cands/qp_dik/solver.py	2026-11-30 18:56:35.713152921 -0600
++++ hybrid/elbow/solver.py	2026-12-01 17:08:46.065638557 -0600
+@@ -220,6 +220,32 @@
+                  u_pow=0.0,           # beyond u1 the multiplier keeps falling as (u1/u)^u_pow
+                  neo=False,           # sigma_min velocity damper (NEO-style), experiment only
+                  neo_si=0.03, neo_ss=0.005, neo_xi=0.5,
++                 # ---- [ELBOW TRACK, graft #6] elbow branch safety + shoulder escape probe
++                 elbow_urdf=True,     # q3* from the URDF (golden-section on reach) instead of elbow_q3
++                 elbow_probe=True,    # q0/resync within elbow_tie of q3*: pick the branch by a two-sided probe
++                 elbow_tie=0.02,      # rad
++                 elbow_recentre=True, # q inside the keep-out band (q0 / resync): leave it at bounded speed
++                 v_rc=0.3,            # rad/s re-centre speed cap (only while the stick is active)
++                 k_rc=3.0,            # 1/s re-centre gain on the band penetration
++                 a_rc=5.0,            # rad/s^2 re-centre speed ramp (no velocity step)
++                 sh_escape=True,      # shoulder escape: move the wrist centre off the J1 axis
++                 sh_rot=0.0,          # share of the rotation-induced wrist-centre demand (w x r) counted
++                 mu_sh=2.0,           # weight of the radial wrist-centre bias (task rows weigh 1)
++                 sh_w1=1.0,           # rad/s J1 rate the escape radius is sized for
++                 sh_need0=1.0,        # gate opens when |v_lat| / (rho w1) exceeds need0 ...
++                 sh_need_w=1.0,       # ... fully open at need0 + need_w
++                 sh_demand=0.03,      # m/s lateral wrist-centre demand for a fully open gate
++                 sh_kr=4.0,           # 1/s radial gain toward the target radius
++                 sh_vr=1.0,           # radial speed cap as a multiple of |v_lat|
++                 sh_j1room=0.1,       # rad: escape fades out when J1 has less room than this
++                 sh_rfrac=0.5,        # escape off when the command drives the wc toward the axis at >= this x |v_lat|
++                 sh_lock=0.01,        # m: beyond this radius the side is the current side (no probe)
++                 sh_j1hold=True,      # side J1 room also counts the wrist's orientation hold against J1
++                 pr_step=0.10,        # rad probe step (two-sided probe)
++                 pr_ret=0.004,        # weighted m: tolerated second-order retreat of a probe
++                 pr_sig_e=0.06,       # weighted sigma below which a mode counts as near-singular
++                 pr_sig_tol=0.02,     # probe side rejected if any near-singular sigma slope < -tol
++                 pr_eps=0.01,         # rad, step for that slope
+                  ):
+         self.kin, self.dt = kin, dt
+         self.fk = _FastKin(kin)
+@@ -242,6 +268,18 @@
+         self.neo, self.neo_si, self.neo_ss, self.neo_xi = neo, neo_si, neo_ss, neo_xi
+         self.n0 = np.array([0, 0, 0, 1, 0, -1], float) / math.sqrt(2.0)
+         self.C = np.vstack([np.eye(8), -np.eye(8)])
++        # [ELBOW TRACK] elbow / shoulder parameters
++        self.elbow_probe, self.elbow_tie = elbow_probe, elbow_tie
++        self.elbow_recentre, self.v_rc, self.k_rc, self.a_rc = elbow_recentre, v_rc, k_rc, a_rc
++        self.sh_escape, self.mu_sh, self.sh_w1, self.sh_rot = sh_escape, mu_sh, sh_w1, sh_rot
++        self.sh_need0, self.sh_need_w, self.sh_demand = sh_need0, sh_need_w, sh_demand
++        self.sh_kr, self.sh_vr, self.sh_lock, self.sh_j1room = sh_kr, sh_vr, sh_lock, sh_j1room
++        self.sh_rfrac, self.sh_j1hold = sh_rfrac, sh_j1hold
++        self.pr_step, self.pr_ret, self.pr_sig_e = pr_step, pr_ret, pr_sig_e
++        self.pr_sig_tol, self.pr_eps = pr_sig_tol, pr_eps
++        if elbow_urdf:
++            self.elbow_q3 = self._stretch_angle()
++        self._cmd_active = False
+         self.reset(np.zeros(6))
+ 
+     # ------------------------------------------------------------------
+@@ -252,6 +290,8 @@
+         self.qd_prev = np.zeros(6)
+         self.sw_dir = 0.0
+         self.elbow_side = 1.0 if q0[2] > self.elbow_q3 else -1.0
++        self.sh_side = 0.0           # [ELBOW TRACK] latched radial escape side (+/-1, 0 = none)
++        self._elbow_pending = bool(self.elbow_probe and abs(q0[2] - self.elbow_q3) < self.elbow_tie)
+         self.info = {}
+ 
+     # ------------------------------------------------------------------
+@@ -273,6 +313,8 @@
+             ub[2] = min(ub[2], self._vlim((self.elbow_q3 - self.elbow_margin) - q[2], self.a_elb))
+         else:
+             lb[2] = max(lb[2], -self._vlim(q[2] - (self.elbow_q3 + self.elbow_margin), self.a_elb))
++        if self.elbow_recentre:                      # [ELBOW TRACK] hook: leave the band if inside
++            self._recentre(q, lb, ub)
+         # acceleration box (lowest priority)
+         alo, ahi = self.qd_prev - self.amax * dt, self.qd_prev + self.amax * dt
+         lb2, ub2 = np.maximum(lb, alo), np.minimum(ub, ahi)
+@@ -371,6 +413,252 @@
+         return math.sqrt(max(unw2, 0.0)) / max(along, 1e-6)
+ 
+     # ------------------------------------------------------------------
++    # [ELBOW TRACK, graft #6] elbow branch safety + shoulder escape
++    # ------------------------------------------------------------------
++    def _stretch_angle(self):
++        """q3* = the J3 angle that maximises |wrist centre - J2 origin| (full stretch), from the
++        URDF by golden-section search (independent of q2, checked at a few q2)."""
++        def reach(x):
++            _, _, _, pj = self.fk.frames(np.array([0.0, -1.0, x, 0.0, 0.0, 0.0]))
++            return float(np.linalg.norm(pj[4] - pj[1]))
++        a, b = max(self.kin.lower[2], 1.5), self.kin.upper[2]
++        gr = (math.sqrt(5.0) - 1.0) / 2.0
++        for _ in range(80):
++            c, d = b - gr * (b - a), a + gr * (b - a)
++            if reach(c) > reach(d):
++                b = d
++            else:
++                a = c
++        return 0.5 * (a + b)
++
++    def _recentre_target(self, q):
++        """q3 inside the keep-out band (start / resync there): J3 rate that leaves the band
++        toward its near edge (away from q3*), ramped from the previous rate; None when outside
++        the band or the stick is released (a released stick never moves the arm)."""
++        if not self._cmd_active:
++            return None
++        m = self.elbow_margin
++        ramp = self.a_rc * self.dt
++        if self.elbow_side < 0:
++            pen = q[2] - (self.elbow_q3 - m)
++            if pen > 0.0:
++                return max(-min(self.v_rc, self.k_rc * pen), self.qd_prev[2] - ramp)
++        else:
++            pen = (self.elbow_q3 + m) - q[2]
++            if pen > 0.0:
++                return min(min(self.v_rc, self.k_rc * pen), self.qd_prev[2] + ramp)
++        return None
++
++    def _recentre(self, q, lb, ub):
++        """The bound toward q3* becomes the (negative) re-centre rate. A one-sided bound, not a
++        cost: leaving the band faster (e.g. an inward command) stays free. (A soft quadratic
++        pull was tried: it brakes fast inward motion; stretch_wrist_combo 0.87 -> 0.52-0.76.)"""
++        t = self._recentre_target(q)
++        if t is None:
++            return
++        if self.elbow_side < 0:
++            ub[2] = min(ub[2], t)
++            lb[2] = min(lb[2], ub[2])
++        else:
++            lb[2] = max(lb[2], t)
++            ub[2] = max(ub[2], lb[2])
++
++    def _shoulder_geom(self, z, pj):
++        """(rho_s, rho, e_r, e_l, Jwc): signed wrist-centre offset from the J1 axis along the
++        arm-plane radial direction e_r = a2 x a1 (continuous through the axis), its magnitude,
++        the lateral unit vector e_l = a1 x e_r, and the 3x3 wrist-centre position Jacobian."""
++        a1, wc = z[0], pj[4]
++        dv = wc - pj[0]
++        rv = dv - float(dv @ a1) * a1
++        er = np.cross(z[1], a1)
++        er /= max(np.linalg.norm(er), 1e-9)
++        el = np.cross(a1, er)
++        Jwc = np.cross(z[:3], wc - pj[:3]).T
++        return float(rv @ er), float(np.linalg.norm(rv)), er, el, Jwc
++
++    def _probe_side(self, q, d_pair, ch, S, band=True, own=None):
++        """Two-sided probe (null_escape style, extended): for each candidate joint direction
++        returns a score or None if rejected. Rejection: second-order retreat against the command
++        beyond pr_ret, or ANY near-singular weighted sigma decreasing faster than pr_sig_tol.
++        own = index of the mode being escaped: its |sigma| is V-shaped about the singularity, so
++        a start a few mrad off it would see a falsely negative local slope on the crossing side;
++        it is judged at the probe end point instead (must not end lower than it starts).
++        Ranking: progress along the command, then joint headroom."""
++        R0, p0, _, _ = self.fk.frames(q)
++        near = np.where(S < self.pr_sig_e)[0]
++        if own is not None:
++            near = near[near != own]
++        out = []
++        for d in d_pair:
++            if d is None:
++                out.append(None)
++                continue
++            head = 4.0
++            for i in range(6):
++                if d[i] > 0.05:
++                    head = min(head, (self.hi[i] - q[i]) / d[i])
++                elif d[i] < -0.05:
++                    head = min(head, (self.lo[i] - q[i]) / d[i])
++            if not band:
++                pass
++            elif d[2] > 0.05 and self.elbow_side < 0:
++                head = min(head, (self.elbow_q3 - self.elbow_margin - q[2]) / d[2])
++            elif d[2] < -0.05 and self.elbow_side > 0:
++                head = min(head, (self.elbow_q3 + self.elbow_margin - q[2]) / d[2])
++            if head < 0.02:
++                out.append(None)
++                continue
++            qp = q + self.pr_step * d
++            Rp, pp, zp, pjp = self.fk.frames(qp)
++            dx = self.Wm * np.concatenate([pp - p0, _rot_log(Rp @ R0.T)])
++            prog = float(dx @ ch) / self.pr_step
++            if prog < -self.pr_ret:
++                out.append(None)
++                continue
++            if own is not None:
++                Sp = np.linalg.svd(self.fk.jac(pp, zp, pjp) * self.Wm[:, None], compute_uv=False)
++                if Sp[own] < S[own]:
++                    out.append(None)
++                    continue
++            if len(near):
++                Re, pe2, ze, pje = self.fk.frames(q + self.pr_eps * d)
++                Se = np.linalg.svd(self.fk.jac(pe2, ze, pje) * self.Wm[:, None], compute_uv=False)
++                if np.min((Se[near] - S[near]) / self.pr_eps) < -self.pr_sig_tol:
++                    out.append(None)
++                    continue
++            out.append((prog, min(head, 2.5)))
++        return out
++
++    def _elbow_latch(self, q, v, Vt, S, pj):
++        """Exact-stretch start (q0 within elbow_tie of q3*): choose the elbow branch on the first
++        commanded tick. The near branch (q3 < q3*) is canonical: the far one has only ~0.5 rad
++        before the J3 limit and an inward command there drives J3 into it.
++          - a command with an outward (reach-increasing) component never changes the side the
++            start is on: a push must not cross q3*;
++          - otherwise the two-sided probe along +/- the stretch mode (the near-singular
++            right-singular vector with the largest J3 share) may only VETO the near branch:
++            the far branch is taken iff the near probe is rejected (second-order retreat against
++            the command, or ANY near-singular sigma falling) and the far one is not.
++        (Ranking by headroom along the singular vector was tried and dropped: the vector's J2
++        share made a nearby J2 limit pick the far branch for an outward push.)"""
++        self._elbow_pending = False
++        if float(v[:3] @ (pj[4] - pj[1])) > 0.0:
++            return
++        near = np.where(S < self.pr_sig_e)[0]
++        if not len(near):
++            side = -1.0
++        else:
++            k = int(near[np.argmax(np.abs(Vt[near, 2]))])
++            dk = Vt[k] * math.copysign(1.0, Vt[k, 2])
++            side = -1.0
++            if abs(dk[2]) >= 0.2:
++                c = self.Wm * v
++                ch = c / max(np.linalg.norm(c), 1e-9)
++                up, dn = self._probe_side(q, (dk, -dk), ch, S, band=False, own=k)
++                if dn is None:
++                    side = 1.0 if up is not None else self.elbow_side
++        self.elbow_side = side
++
++    def _sh_probe_side(self, q, J, v, vl, Jwc, er, S):
++        """Two-sided probe for the shoulder escape side (+1: wrist centre toward +e_r): returns
++        +/-1, or 0 when both sides are rejected (probe or no J1 room)."""
++        # candidate joint directions moving the wrist centre along +/- e_r (J2/J3 only;
++        # J1's own first-order tool motion would swamp the comparison)
++        c23 = np.linalg.lstsq(Jwc[:, 1:3], er, rcond=None)[0]
++        ds = []
++        for sgn in (1.0, -1.0):
++            dd = np.zeros(6)
++            dd[1:3] = sgn * c23
++            dd /= max(np.linalg.norm(dd), 1e-9)
++            ds.append(dd)
++        c = self.Wm * v
++        ch = c / max(np.linalg.norm(c), 1e-9)
++        A_, B_ = self._probe_side(q, ds, ch, S)
++        if A_ is None and B_ is None:
++            return 0.0
++        # the lever is useless if J1 cannot turn the way that side needs (vl * side); with
++        # sh_j1hold the wrist must also be able to hold the tool orientation against that J1
++        # turn (its counter-rotation can run J4/J5/J6 into a limit first)
++        dw1 = np.linalg.lstsq(J[3:, 3:], -J[3:, 0], rcond=1e-3)[0] if self.sh_j1hold else None
++        rooms = []
++        for sgn, res in ((1.0, A_), (-1.0, B_)):
++            if res is None:
++                rooms.append(None)
++                continue
++            j1 = math.copysign(1.0, vl * sgn)
++            r1 = (self.hi[0] - q[0]) if j1 > 0 else (q[0] - self.lo[0])
++            if self.sh_j1hold:
++                for i in range(3, 6):
++                    di = j1 * dw1[i - 3]
++                    if di > 0.05:
++                        r1 = min(r1, (self.hi[i] - q[i]) / di)
++                    elif di < -0.05:
++                        r1 = min(r1, (self.lo[i] - q[i]) / di)
++            rooms.append(None if r1 < self.sh_j1room else (res[0], min(res[1], r1)))
++        A_, B_ = rooms
++        if A_ is None and B_ is None:
++            return 0.0
++        if A_ is None or B_ is None:
++            side = 1.0 if B_ is None else -1.0
++        elif abs(A_[0] - B_[0]) > self.pr_ret:          # second-order progress
++            side = 1.0 if A_[0] > B_[0] else -1.0
++        elif max(A_[1], B_[1]) > 1.3 * min(A_[1], B_[1]):  # headroom
++            side = 1.0 if A_[1] > B_[1] else -1.0
++        else:                                          # canonical
++            side = 1.0
++        return side
++
++    def _shoulder_bias(self, q, z, pj, pe, J, v, S, H, g):
++        """Shoulder escape. With the wrist centre (near) on the J1 axis, a lateral wrist-centre
++        demand v_lat needs J1 at |v_lat|/rho: lost at rho = 0. The only recovery is to move the
++        wrist centre radially (J2/J3) so J1 gets a lever. Adds the soft cost
++            mu_sh * gate * (e_r . Jwc qd - r)^2,  r = side * min(sh_vr |v_lat|, sh_kr (rho_t - rho))
++        with target radius rho_t = |v_lat| / sh_w1. Side: the current side once rho > sh_lock,
++        else the two-sided probe (progress, near-singular sigma slopes, headroom incl. J1)."""
++        rho_s, rho, er, el, Jwc = self._shoulder_geom(z, pj)
++        wc = pj[4]
++        # lateral wrist-centre demand of the stick (the w x r part, a rotation command's lever on
++        # the 0.19 m tool offset, is only counted at sh_rot: giving it up translates the tool by
++        # at most |w| 0.19 m/s, while an escape would move the wrist centre by ~|v_lat|/sh_w1)
++        v_wc = v[:3] - self.sh_rot * np.cross(v[3:], pe - wc)
++        vl = float(v_wc @ el)
++        need = abs(vl) / (max(rho, 1e-6) * self.sh_w1)
++        gate = _smooth((need - self.sh_need0) / self.sh_need_w) * _smooth(abs(vl) / self.sh_demand)
++        if abs(rho_s) > self.sh_lock:
++            self.sh_side = 0.0                  # clearly on one side: no latch needed
++        if gate <= 0.0:
++            return 0.0
++        if abs(rho_s) > self.sh_lock:
++            side = math.copysign(1.0, rho_s)
++        else:
++            side = self.sh_side
++            if side == 0.0:
++                side = self._sh_probe_side(q, J, v, vl, Jwc, er, S)
++                if side == 0.0:
++                    return 0.0
++                self.sh_side = side
++        # J1 must be free to turn the way the lever needs, else the escape only adds off-motion
++        j1 = math.copysign(1.0, vl * side)
++        room1 = (self.hi[0] - q[0]) if j1 > 0 else (q[0] - self.lo[0])
++        gate *= _smooth(room1 / self.sh_j1room)
++        if gate <= 0.0:
++            return 0.0
++        # a commanded radial motion toward (and through) the axis is followed, not fought
++        vr = float(v_wc @ er)
++        gate *= _smooth(1.0 + side * vr / (self.sh_rfrac * abs(vl) + 1e-9))
++        if gate <= 0.0:
++            return 0.0
++        rho_t = abs(vl) / self.sh_w1
++        # target radial wrist-centre speed: the commanded radial component plus the escape
++        r = vr + side * min(self.sh_vr * abs(vl), self.sh_kr * max(rho_t - side * rho_s, 0.0))
++        row = np.zeros(6)
++        row[:3] = er @ Jwc                      # radial wrist-centre velocity per joint rate
++        w = self.mu_sh * gate
++        H[:6, :6] += w * np.outer(row, row)
++        g[:6] -= w * row * r
++        return gate * r
++
++    # ------------------------------------------------------------------
+     def step(self, q, twist):
+         q = np.asarray(q, float).reshape(6)
+         v = np.asarray(twist, float).reshape(6)
+@@ -418,6 +706,12 @@
+             ws = self.mu_sw * gate
+             H[:6, :6] += ws * np.outer(self.n0, self.n0)
+             g[:6] -= ws * self.n0 * (math.sqrt(2.0) * r_sw)
++        self._cmd_active = not released             # [ELBOW TRACK] read by _recentre
++        if self._elbow_pending and not released:     # [ELBOW TRACK] hook: exact-stretch branch probe
++            self._elbow_latch(q, v, Vt, S, pj)
++        sh = 0.0
++        if self.sh_escape and not released:          # [ELBOW TRACK] hook: shoulder escape bias
++            sh = self._shoulder_bias(q, z, pj, pe, J, v, S, H, g)
+         lb, ub = self._bounds(q)
+         lo = np.concatenate([lb, [0.0, 0.0]])
+         hi = np.concatenate([ub, [1.0, 1.0]])
+@@ -462,7 +756,7 @@
+             adv = sv + self.beta_ref * (J @ qd - sv - fb)
+             self.p_ref = self.p_ref + adv[:3] * dt
+             self.R_ref = _rot_exp(adv[3:] * dt) @ self.R_ref
+-        self.info = dict(u=u, s_l=s_l, s_a=s_a, smin=float(S[-1]), gate=gate, need=need, r_sw=r_sw, act=act)
++        self.info = dict(u=u, s_l=s_l, s_a=s_a, smin=float(S[-1]), gate=gate, need=need, r_sw=r_sw, act=act, sh=sh)
+         return qn
+ 
+ 
